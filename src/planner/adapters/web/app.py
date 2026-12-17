@@ -4,6 +4,8 @@ All routes are `async def`: the app runs in a single event loop, so requests nev
 parallel threads and a save cannot interleave with another one (ADR-0010).
 """
 
+import asyncio
+import os
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
@@ -13,22 +15,37 @@ from uuid import UUID
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
-from pydantic import BaseModel
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import HumanMessage
+from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from planner.adapters.config.store import JsonSettingsStore, SettingsError
 from planner.adapters.drafts_memory import InMemoryDraftStore
+from planner.adapters.llm_langchain.factory import build_chat_model, scrub
+from planner.adapters.llm_langchain.planner import LangChainPlanner, StaticToolRegistry
 from planner.adapters.storage_json import JsonProjectRepository
 from planner.adapters.storage_json.folder import FolderCheck, InvalidFolder, check_folder
+from planner.application.chat import ChatResult, ChatService
 from planner.application.ports import (
+    LlmNotConfigured,
+    PlannerError,
+    PlannerInvalid,
     ProjectNotFound,
     ProjectSummary,
     RevisionConflict,
     UnreadableProject,
 )
 from planner.application.projects import ProjectService
-from planner.application.settings import SettingsPatch, SettingsView, apply_patch, settings_view
+from planner.application.settings import (
+    Provider,
+    ResolvedSettings,
+    SettingsPatch,
+    SettingsView,
+    apply_patch,
+    settings_view,
+)
 from planner.application.views import ProjectView
 from planner.domain import DomainError
 
@@ -56,6 +73,10 @@ class SaveRequest(BaseModel):
     force: bool = False
 
 
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1)
+
+
 class FolderRequest(BaseModel):
     path: str
     create: bool = False
@@ -70,12 +91,21 @@ def _utc_now() -> datetime:
     return datetime.now(UTC)
 
 
+def _env_model(settings: ResolvedSettings) -> BaseChatModel:
+    return build_chat_model(settings, os.environ)
+
+
+def _keys(settings: ResolvedSettings) -> list[str | None]:
+    return [s.value for s in settings.api_keys.values()]
+
+
 def create_app(
     settings_store: JsonSettingsStore,
     *,
     static_dir: Path,
     allowed_hosts: Sequence[str] = DEFAULT_HOSTS,
     clock: Callable[[], datetime] = _utc_now,
+    model_factory: Callable[[ResolvedSettings], BaseChatModel] = _env_model,
 ) -> FastAPI:
     # no Swagger docs: they load assets from a CDN, outbound traffic not allowed by N3
     app = FastAPI(title="Planner", docs_url=None, openapi_url=None, redoc_url=None)
@@ -101,6 +131,19 @@ def create_app(
         if folder is None:
             raise NoProjectsDir
         return ProjectService(JsonProjectRepository(folder), drafts, clock)
+
+    def chat_service() -> ChatService:
+        resolved = settings_store.load()
+        if resolved.projects_dir.value is None:
+            raise NoProjectsDir
+        planner = LangChainPlanner(
+            model_factory(resolved),
+            StaticToolRegistry(),
+            force_tool=resolved.provider.value is not Provider.LOCAL,
+            keys=_keys(resolved),
+        )
+        repository = JsonProjectRepository(resolved.projects_dir.value)
+        return ChatService(repository, drafts, planner, clock)
 
     # --- error mapping -------------------------------------------------------------------
     @app.exception_handler(DomainError)
@@ -139,6 +182,18 @@ def create_app(
         where = ".".join(str(part) for part in first["loc"][:2])
         return _error(422, "invalid_request", f"{where}: {first['msg']}")
 
+    @app.exception_handler(LlmNotConfigured)
+    async def llm_not_configured(_: Request, e: LlmNotConfigured) -> JSONResponse:
+        return _error(409, "llm_not_configured", str(e))
+
+    @app.exception_handler(PlannerInvalid)
+    async def llm_invalid(_: Request, e: PlannerInvalid) -> JSONResponse:
+        return _error(422, "llm_invalid", str(e))
+
+    @app.exception_handler(PlannerError)
+    async def llm_error(_: Request, e: PlannerError) -> JSONResponse:
+        return _error(502, "llm_error", str(e))
+
     @app.exception_handler(StarletteHTTPException)
     async def http_error(_: Request, e: StarletteHTTPException) -> JSONResponse:
         code = "not_found" if e.status_code == 404 else f"http_{e.status_code}"
@@ -167,6 +222,20 @@ def create_app(
     async def validate_folder(body: FolderRequest) -> FolderCheck:
         return check_folder(body.path, body.create)
 
+    @app.post("/api/settings/test-llm")
+    async def test_llm() -> dict[str, Any]:
+        resolved = settings_store.load()
+        try:
+            model = model_factory(resolved)
+            reply = await asyncio.wait_for(model.ainvoke([HumanMessage("Reply with OK.")]), 30)
+        except LlmNotConfigured as e:
+            return {"ok": False, "error": str(e)}
+        except TimeoutError:
+            return {"ok": False, "error": "no answer within 30 seconds"}
+        except Exception as e:  # any provider failure is reported, without the key
+            return {"ok": False, "error": scrub(f"{type(e).__name__}: {e}", _keys(resolved))}
+        return {"ok": True, "reply": reply.text[:200]}
+
     # --- projects ------------------------------------------------------------------------
     @app.get("/api/projects")
     async def list_projects() -> list[ProjectSummary]:
@@ -183,6 +252,10 @@ def create_app(
     @app.post("/api/projects/{project_id}/changes")
     async def change_project(project_id: UUID, body: ChangeRequest) -> ProjectView:
         return service().apply_changes(project_id, body.operations)
+
+    @app.post("/api/projects/{project_id}/chat")
+    async def chat(project_id: UUID, body: ChatRequest) -> ChatResult:
+        return await chat_service().send(project_id, body.message)
 
     @app.post("/api/projects/{project_id}/save")
     async def save_project(project_id: UUID, body: SaveRequest | None = None) -> ProjectView:

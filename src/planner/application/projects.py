@@ -44,7 +44,7 @@ class ProjectService:
     def apply_changes(
         self, project_id: UUID, operations: Sequence[Mapping[str, Any]]
     ) -> ProjectView:
-        draft = self._draft_or_saved(project_id)
+        draft = self.draft_or_saved(project_id)
         changed = apply_change_set(draft.project, parse_operations(operations), Origin.USER)
         self._drafts.put(Draft(changed, draft.base_revision))
         return self.view(project_id)
@@ -83,7 +83,7 @@ class ProjectService:
             raise ProjectNotFound(str(project_id))
         self._drafts.drop(project_id)
 
-    def _draft_or_saved(self, project_id: UUID) -> Draft:
+    def draft_or_saved(self, project_id: UUID) -> Draft:
         draft = self._drafts.get(project_id)
         if draft is not None:
             return draft

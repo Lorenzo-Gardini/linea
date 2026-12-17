@@ -1,6 +1,7 @@
 """`planner` command (docs/wiki/10-storage-and-configuration.md § Precedence)."""
 
 import argparse
+import logging
 import os
 import sys
 import threading
@@ -46,6 +47,15 @@ def build_parser() -> argparse.ArgumentParser:
         default=os.environ.get("PLANNER_LOG_LEVEL", "info").lower(),
     )
     return parser
+
+
+def _configure_logging(level: str) -> None:
+    """uvicorn configures only its own loggers: give `planner.*` a stdout handler (N13)."""
+    handler = logging.StreamHandler(sys.stdout)
+    handler.setFormatter(logging.Formatter("%(levelname)s:     %(name)s - %(message)s"))
+    log = logging.getLogger("planner")
+    log.handlers[:] = [handler]
+    log.setLevel(level.upper())
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -96,5 +106,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"Planner running at {url} (Ctrl+C to stop)")
     if not args.no_browser:
         threading.Timer(1.0, webbrowser.open, args=(url,)).start()  # after the server is up
+    _configure_logging(args.log_level)
     uvicorn.run(app, host=args.host, port=args.port, log_level=args.log_level)
     return 0

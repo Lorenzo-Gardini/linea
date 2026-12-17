@@ -106,3 +106,24 @@ def test_corrupt_settings_exit_code_2(tmp_path, capsys):
     cfg.write_text("{oops")
     assert main(["--config", str(cfg)]) == 2
     assert "s.json" in capsys.readouterr().err
+
+
+def test_planner_logs_are_printed_at_the_chosen_level(tmp_path, capsys):
+    import logging
+
+    log = logging.getLogger("planner")
+    saved = log.handlers[:], log.level
+    try:
+        main(["--config", str(tmp_path / "s.json"), "--no-browser", "--log-level", "debug"])
+        logging.getLogger("planner.adapters.llm_langchain.planner").debug("hello debug")
+        assert "hello debug" in capsys.readouterr().out
+        main(["--config", str(tmp_path / "s.json"), "--no-browser", "--log-level", "info"])
+        logging.getLogger("planner.x").debug("hidden")
+        logging.getLogger("planner.x").info("shown")
+        out = capsys.readouterr().out
+        assert "shown" in out
+        assert "hidden" not in out
+        assert len(log.handlers) == 1  # configuring twice does not duplicate lines
+    finally:
+        log.handlers[:] = saved[0]
+        log.setLevel(saved[1])

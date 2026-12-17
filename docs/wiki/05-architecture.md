@@ -1,0 +1,130 @@
+# 05 – Architecture
+
+Hexagonal (ports and adapters) around a pure domain. Decisions: [ADR-0002](adr/0002-local-web-stack.md) (stack),
+[ADR-0003](adr/0003-hexagonal-architecture.md) (layers), [ADR-0005](adr/0005-server-side-draft.md) (draft).
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI[React SPA<br/>React Flow graph]
+  end
+  subgraph Python process  - uv run planner
+    API[Web adapter<br/>FastAPI routes]
+    APP[Application services<br/>ProjectService · ChatService · SettingsService]
+    DOM[Domain<br/>Project · Node · operations · progress]
+    DS[(DraftStore<br/>in-memory)]
+    REPO[ProjectRepository<br/>JSON files]
+    LLM[LLMPlanner<br/>LangChain]
+    TOOLS[ToolRegistry<br/>empty in v1]
+    CFG[SettingsStore<br/>settings.json + env + CLI]
+  end
+  UI -- JSON over HTTP --> API --> APP --> DOM
+  APP --> DS
+  APP --> REPO
+  APP --> LLM --> TOOLS
+  APP --> CFG
+  LLM -. HTTPS .-> Providers[(Anthropic · Google · xAI · OpenAI · local server)]
+```
+
+## Rules
+
+- **Domain** imports nothing from the other layers and does no I/O. All rules in [03](03-domain-model.md) live here.
+- **Application** orchestrates use cases and depends only on the domain and on **ports** (Python `Protocol`s).
+- **Adapters** implement ports (JSON storage, LangChain, settings) or drive the application (FastAPI, CLI).
+- The frontend contains **no domain rules**: statuses, progress, markers and validation come from the API. It owns only presentation logic (layout, zoom, i18n).
+
+## Source layout
+
+```
+pyproject.toml                  # uv project; console script `planner = planner.cli:main`
+src/planner/
+  domain/
+    model.py                    # Project, Node, Timing, Effort, ChatMessage
+    operations.py               # Operation types, ChangeSet, apply_change_set()
+    derived.py                  # kind, is_complete, status, progress, change markers
+    errors.py                   # DomainError(code, message, op_index)
+  application/
+    ports.py                    # ProjectRepository, DraftStore, LLMPlanner, ToolRegistry, SettingsStore
+    projects.py                 # ProjectService
+    chat.py                     # ChatService
+    settings.py                 # SettingsService
+    views.py                    # ProjectView: project + derived values for the API
+  adapters/
+    storage_json/               # JsonProjectRepository (files + index cache + trash)
+    drafts_memory.py            # InMemoryDraftStore
+    llm_langchain/              # LangChainPlanner, provider factory, prompts/
+    config/                     # file/env/CLI settings resolution
+    web/                        # FastAPI app, routes, static files
+  cli.py                        # argument parsing, starts uvicorn, opens browser
+  static/                       # built frontend (output of `npm run build`)
+frontend/
+  src/
+    api/                        # typed client for the REST API
+    features/home, project, graph, card, chat, settings, onboarding/
+    layout/                     # pure layered-layout function (main chain centred)
+    i18n/en.json, it.json
+tests/
+  domain/ application/ adapters/ e2e/
+docs/wiki/
+```
+
+## Ports
+
+```python
+class ProjectRepository(Protocol):
+    def list_summaries(self) -> list[ProjectSummary]: ...          # from index, rebuilt if stale
+    def get(self, project_id: UUID) -> Project | None: ...
+    def save(self, project: Project, expected_revision: int | None) -> Project: ...  # raises RevisionConflict
+    def trash(self, project_id: UUID) -> None: ...
+
+class DraftStore(Protocol):
+    def get(self, project_id: UUID) -> Draft | None: ...
+    def put(self, draft: Draft) -> None: ...
+    def drop(self, project_id: UUID) -> None: ...
+
+class LLMPlanner(Protocol):
+    async def respond(self, project: Project, history: list[ChatMessage],
+                      user_message: str) -> PlannerReply: ...         # message + ChangeSet (unvalidated)
+
+class ToolRegistry(Protocol):
+    def tools(self) -> list[PlannerTool]: ...                       # v1: empty
+
+class SettingsStore(Protocol):
+    def load(self) -> ResolvedSettings: ...                         # values + their source (cli|env|file|default)
+    def save(self, settings: Settings) -> None: ...                 # file only
+```
+
+A future SQL/NoSQL back-end is a new `ProjectRepository` adapter; nothing else changes.
+A future LLM tool is a new `PlannerTool` registered in the `ToolRegistry` ([09](09-llm-integration.md)).
+
+## REST API (`/api`, JSON)
+
+| Method & path | Purpose |
+|---|---|
+| `GET /settings` | Resolved settings (keys masked, each value with its source). |
+| `PUT /settings` | Update settings file (projects folder, language, provider, model, base URL, keys). |
+| `POST /settings/test-llm` | Minimal request to the active provider. |
+| `POST /settings/validate-folder` | Check/create a folder path. |
+| `GET /projects` | Project summaries for the home. |
+| `POST /projects` | Create a new project draft (not on disk yet); returns its view. |
+| `GET /projects/{id}` | Project view: draft if one exists, else saved version; includes derived kind, status, progress, markers, `dirty`. |
+| `POST /projects/{id}/changes` | Apply a user change set to the draft (origin `user`). 422 with domain error on failure. |
+| `POST /projects/{id}/chat` | Send a user message; runs the LLM; returns assistant message, change summary and new view. |
+| `POST /projects/{id}/save` | Body `{force: bool}`. 409 on revision conflict unless forced. |
+| `POST /projects/{id}/discard` | Revert plan to saved version (chat kept). |
+| `DELETE /projects/{id}` | Move to trash. |
+
+Everything else serves the SPA from `src/planner/static`.
+
+## Chat data flow
+
+1. `ChatService` loads the draft (creating it from the saved version if needed) and appends the user message.
+2. Calls `LLMPlanner.respond(project, last_20_messages, message)`.
+3. Applies the reply's change set with origin `llm` on a copy. On `DomainError`, re-asks the LLM with the error (max 2 retries).
+4. On success stores the new draft, appends the assistant message, returns the view and a change summary.
+5. On final failure appends nothing to the plan, returns a readable error; the user message stays in the chat.
+
+## Draft storage
+
+Drafts live in memory in the server process ([ADR-0005](adr/0005-server-side-draft.md)). A server restart loses unsaved drafts;
+the browser warns before closing a tab with unsaved changes. Single user, single process: no locking beyond the revision check.

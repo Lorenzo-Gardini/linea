@@ -1,0 +1,20 @@
+/* Functional tokens; the visual direction comes in phase 6 (DESIGN.md). */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fafaf9, #161616);
+  --surface: light-dark(#ffffff, #202020);
+  --text: light-dark(#1c1c1c, #ececec);
+  --muted: light-dark(#5c5c5c, #a8a8a8);
+  --border: light-dark(#d6d6d3, #3a3a3a);
+  --accent: light-dark(#2457c5, #7aa2f7);
+  --done: light-dark(#1f7a3d, #5fcf86);
+  --warn: light-dark(#9a5b00, #f0b45a);
+  --danger: light-dark(#b42318, #ff8a80);
+  --effort-low: light-dark(#1f7a3d, #5fcf86);
+  --effort-medium: light-dark(#9a5b00, #f0b45a);
+  --effort-high: light-dark(#b42318, #ff8a80);
+  --radius: 8px;
+  --space: 8px;
+  --font: system-ui, sans-serif;
+  accent-color: var(--accent);
+}

@@ -1,0 +1,8 @@
+{
+  "__test.only_en": "",
+  "app.name": "Planner",
+  "app.loading": "Caricamento…",
+  "app.not_found": "Pagina non trovata.",
+  "app.home": "Home",
+  "progress.fraction": "{done}/{total}"
+}

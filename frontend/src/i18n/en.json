@@ -1,0 +1,8 @@
+{
+  "__test.only_en": "only in English",
+  "app.name": "Planner",
+  "app.loading": "Loading…",
+  "app.not_found": "Page not found.",
+  "app.home": "Home",
+  "progress.fraction": "{done}/{total}"
+}

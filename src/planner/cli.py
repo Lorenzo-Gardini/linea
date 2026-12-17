@@ -15,7 +15,7 @@ from planner.adapters.config.store import JsonSettingsStore, SettingsError, defa
 from planner.adapters.web.app import DEFAULT_HOSTS, create_app
 from planner.application.settings import CliOverrides, Language, Provider, mask_key
 
-LOCAL_HOSTS = set(DEFAULT_HOSTS)
+LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
 WILDCARD_HOSTS = {"0.0.0.0", "::"}
 LOG_LEVELS = ("critical", "error", "warning", "info", "debug")
 
@@ -84,7 +84,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"{label}: {item.value or '-'} ({item.source})")
     if key is not None:
         print(f"API key: {mask_key(key.value) or '-'} ({key.source})")
-    hosts = [*DEFAULT_HOSTS, *([args.host] if args.host not in WILDCARD_HOSTS else [])]
+    extra = (
+        [] if args.host in WILDCARD_HOSTS else [f"[{args.host}]" if ":" in args.host else args.host]
+    )
+    hosts = [*DEFAULT_HOSTS, *extra]
     app = create_app(
         store, static_dir=Path(planner.__file__).parent / "static", allowed_hosts=hosts
     )

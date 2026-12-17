@@ -80,7 +80,8 @@ the commit. Remove nothing: ticked items are the record.
 
 **From phase 1 (domain)**
 
-- [ ] `new_project("   ")` raises a pydantic `ValidationError` instead of `DomainError(invalid_value)` (`domain/model.py`).
+- [x] `new_project("   ")` raised a pydantic `ValidationError` instead of `DomainError(invalid_value)` — closed in phase 3
+      (it surfaced as an HTTP 500 on `POST /api/projects`).
 - [ ] Frozen models keep mutable list fields (`nodes`, `depends_on`, `chat`): an outside caller can append and bypass the
       invariants. Fix: `tuple[...]` fields.
 - [ ] `parse_operations` coerces loosely: deadline `0` → 1970-01-01, a datetime string accepted as a date, `"yes"` as `true`
@@ -102,9 +103,31 @@ the commit. Remove nothing: ticked items are the record.
 - [ ] Nits: `schema_version: true` or `0` is accepted as version 1; `mask_key` shows 6 of 10 characters of a 10-character key;
       no directory `fsync` after `os.replace` (durability only, never a torn file).
 
+**From phase 3 (application and API)**
+
+- [ ] Unexpected exceptions return Starlette's plain-text 500 instead of the `{"error": ...}` envelope (e.g. a NUL byte in
+      a static path, `OSError` while writing the settings file). Fix: a generic handler returning `{"code": "internal"}`
+      without echoing anything.
+- [ ] Changing `projects_dir` by hand-editing `settings.json` while the server runs does not clear open drafts, so a
+      draft could be saved into the new folder. Fix: store the folder in `Draft` and refuse a mismatch.
+- [ ] An invalid `PLANNER_LOG_LEVEL` reaches uvicorn and crashes with a traceback (argparse does not check defaults
+      against `choices`). Fix: validate it and exit 2.
+- [ ] The browser timer fires even if uvicorn fails to bind the port, opening whatever already listens there.
+- [ ] `PUT /settings` writes any field it receives, including values whose current source is CLI or env, against UC14
+      ("CLI values are not persisted"). Phase 5: the settings form must send only fields the user changed (or the server
+      must ignore fields whose source is cli/env).
+
+**Undecided (spec silent, revisit when the UI exists)**
+
+- A project whose file became unreadable cannot be saved, even forced (N5: never rewrite an unreadable file), so its open
+  draft is stuck; it also cannot be trashed (422).
+- After a discard that keeps chat-only differences the view stays `dirty` (relevant once the chat exists, phase 4).
+- Discarding a draft whose file was trashed elsewhere returns `{"abandoned": true}` although the project was once saved.
+
 **Accepted limitations (decided, not bugs)**
 
 - The index fingerprint is `(mtime_ns, size)`: an edit by another program that keeps the size and lands within the
   file system's mtime granularity shows a stale summary until the file changes again (ADR-0007 amendment).
 - A server restart loses unsaved drafts (ADR-0005).
+- `GET /api/projects` may rewrite `index.json` (it is only a cache).
 - API keys are stored in plain text in the settings file, protected by mode `600` (ADR-0006).

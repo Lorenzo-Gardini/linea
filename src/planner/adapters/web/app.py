@@ -32,7 +32,7 @@ from planner.application.settings import SettingsPatch, SettingsView, apply_patc
 from planner.application.views import ProjectView
 from planner.domain import DomainError
 
-DEFAULT_HOSTS = ("127.0.0.1", "localhost", "::1")
+DEFAULT_HOSTS = ("127.0.0.1", "localhost", "[::1]")  # Starlette keeps IPv6 brackets in the Host
 SAFE_METHODS = {"GET", "HEAD"}
 PLACEHOLDER = (
     "<!doctype html><title>Planner</title><p>Frontend not built yet: run "
@@ -77,9 +77,8 @@ def create_app(
     allowed_hosts: Sequence[str] = DEFAULT_HOSTS,
     clock: Callable[[], datetime] = _utc_now,
 ) -> FastAPI:
-    app = FastAPI(
-        title="Planner", docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None
-    )
+    # no Swagger docs: they load assets from a CDN, outbound traffic not allowed by N3
+    app = FastAPI(title="Planner", docs_url=None, openapi_url=None, redoc_url=None)
     drafts = InMemoryDraftStore()
 
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(allowed_hosts))
@@ -136,7 +135,8 @@ def create_app(
     async def invalid_request(_: Request, e: RequestValidationError) -> JSONResponse:
         # built from loc + msg only: pydantic's default output echoes the input (maybe a key)
         first = e.errors()[0] if e.errors() else {"loc": (), "msg": "invalid request"}
-        where = ".".join(str(part) for part in first["loc"])
+        # first two parts only (body.api_keys): deeper parts can be dict keys the user typed
+        where = ".".join(str(part) for part in first["loc"][:2])
         return _error(422, "invalid_request", f"{where}: {first['msg']}")
 
     @app.exception_handler(StarletteHTTPException)

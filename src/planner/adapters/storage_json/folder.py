@@ -18,7 +18,16 @@ class InvalidFolder(Exception):
 
 
 def check_folder(path: str, create: bool) -> FolderCheck:
-    folder = Path(path).expanduser().resolve()
+    if not path.strip():
+        raise InvalidFolder("the folder path is empty")
+    try:
+        expanded = Path(path).expanduser()
+        if not expanded.is_absolute():  # relative paths would depend on where planner was started
+            raise InvalidFolder(f"{path} is not an absolute path")
+        folder = expanded.resolve()
+        folder.exists()
+    except (RuntimeError, ValueError) as e:  # unknown ~user, NUL bytes
+        raise InvalidFolder(f"{path!r} is not a valid folder path: {e}") from e
     if folder.exists() and not folder.is_dir():
         raise InvalidFolder(f"{folder} is a file, not a folder")
     created = False

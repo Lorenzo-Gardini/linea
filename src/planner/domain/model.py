@@ -3,7 +3,15 @@ from enum import StrEnum
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
-from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    ValidationError,
+)
 
 from planner.domain.errors import DomainError, ErrorCode
 
@@ -103,4 +111,7 @@ class Project(BaseModel):
 
 
 def new_project(title: str, now: dt.datetime) -> Project:
-    return Project(id=uuid4(), title=title, created_at=now, updated_at=now)
+    try:
+        return Project(id=uuid4(), title=title, created_at=now, updated_at=now)
+    except ValidationError as e:
+        raise DomainError(ErrorCode.INVALID_VALUE, f"title: {e.errors()[0]['msg']}") from e

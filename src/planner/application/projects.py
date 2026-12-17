@@ -76,11 +76,12 @@ class ProjectService:
 
     def trash(self, project_id: UUID) -> None:
         had_draft = self._drafts.get(project_id) is not None
-        self._drafts.drop(project_id)
-        if self._repository.get(project_id) is not None:
+        saved = self._repository.get(project_id)  # may raise UnreadableProject: keep the draft then
+        if saved is not None:
             self._repository.trash(project_id)
         elif not had_draft:
             raise ProjectNotFound(str(project_id))
+        self._drafts.drop(project_id)
 
     def _draft_or_saved(self, project_id: UUID) -> Draft:
         draft = self._drafts.get(project_id)

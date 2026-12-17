@@ -127,10 +127,12 @@ base_revision}`; `ghosts` are the saved nodes shown as deleted.
 
 Errors are `{"error": {"code", "message", "op_index"}}`: domain errors and `invalid_value` 422 (with `op_index`),
 `invalid_request` 422 (never echoes input), `unreadable` 422, `invalid_folder` 422, `not_found` 404,
-`revision_conflict` 409 (adds `expected`, `actual`), `no_projects_dir` 409, `forbidden` 403, `settings_error` 500.
+`revision_conflict` 409 (adds `expected`, `actual`), `no_projects_dir` 409, `forbidden` 403, `settings_error` 500,
+other HTTP errors `http_<status>` (e.g. `http_405`). A foreign Host header is refused by the middleware with a plain-text
+400 before any route runs. A projects folder must be an absolute path (after `~` expansion).
 
 Every `/api` request other than GET/HEAD must send the header `X-Planner: 1`, and only localhost Host headers are
-accepted ([ADR-0010](adr/0010-concurrency-and-local-security.md)). The OpenAPI docs are at `/api/docs`.
+accepted ([ADR-0010](adr/0010-concurrency-and-local-security.md)). No OpenAPI/Swagger page is served (it would load assets from a CDN, against N3).
 
 Everything else serves the SPA from `src/planner/static` (unknown paths return `index.html`; without a build, a
 placeholder page).

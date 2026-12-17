@@ -6,6 +6,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
+from planner.application.settings import ResolvedSettings, Settings
 from planner.domain import Progress, Project
 
 
@@ -49,3 +50,9 @@ class ProjectRepository(Protocol):
     def save(self, project: Project, expected_revision: int | None) -> Project: ...
 
     def trash(self, project_id: UUID) -> None: ...
+
+
+class SettingsStore(Protocol):
+    def load(self) -> ResolvedSettings: ...
+
+    def save(self, settings: Settings) -> None: ...

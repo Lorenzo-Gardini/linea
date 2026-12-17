@@ -3,13 +3,21 @@
 import argparse
 import os
 import sys
+import threading
+import webbrowser
 from collections.abc import Sequence
 from pathlib import Path
 
+import uvicorn
+
+import planner
 from planner.adapters.config.store import JsonSettingsStore, SettingsError, default_settings_path
+from planner.adapters.web.app import DEFAULT_HOSTS, create_app
 from planner.application.settings import CliOverrides, Language, Provider, mask_key
 
-LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
+LOCAL_HOSTS = set(DEFAULT_HOSTS)
+WILDCARD_HOSTS = {"0.0.0.0", "::"}
+LOG_LEVELS = ("critical", "error", "warning", "info", "debug")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -31,7 +39,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true", help="do not open the browser")
     parser.add_argument("--config", help="settings file path")
-    parser.add_argument("--log-level", default=os.environ.get("PLANNER_LOG_LEVEL", "INFO"))
+    parser.add_argument(
+        "--log-level",
+        type=str.lower,
+        choices=LOG_LEVELS,
+        default=os.environ.get("PLANNER_LOG_LEVEL", "info").lower(),
+    )
     return parser
 
 
@@ -46,8 +59,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         language=args.language,
     )
     path = Path(args.config).expanduser() if args.config else default_settings_path(os.environ)
+    store = JsonSettingsStore(path, os.environ, overrides)
     try:
-        settings = JsonSettingsStore(path, os.environ, overrides).load()
+        settings = store.load()
     except SettingsError as e:
         print(f"planner: {e}", file=sys.stderr)
         return 2
@@ -70,5 +84,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"{label}: {item.value or '-'} ({item.source})")
     if key is not None:
         print(f"API key: {mask_key(key.value) or '-'} ({key.source})")
-    print("Web server: available from phase 3.")
+    hosts = [*DEFAULT_HOSTS, *([args.host] if args.host not in WILDCARD_HOSTS else [])]
+    app = create_app(
+        store, static_dir=Path(planner.__file__).parent / "static", allowed_hosts=hosts
+    )
+    shown = "127.0.0.1" if args.host in WILDCARD_HOSTS else args.host
+    url = f"http://{f'[{shown}]' if ':' in shown else shown}:{args.port}"  # IPv6 needs brackets
+    print(f"Planner running at {url} (Ctrl+C to stop)")
+    if not args.no_browser:
+        threading.Timer(1.0, webbrowser.open, args=(url,)).start()  # after the server is up
+    uvicorn.run(app, host=args.host, port=args.port, log_level=args.log_level)
     return 0

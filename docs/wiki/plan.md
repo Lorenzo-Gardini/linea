@@ -32,7 +32,7 @@ Detailed implementation plans for each phase go in `docs/plans/` and link back h
 - [x] In-memory draft store; ProjectService (create, open, change, save, conflict, discard, trash)
 - [x] REST API from [05](05-architecture.md) with TestClient tests
 - [x] Static SPA serving
-- [ ] `planner` starts the server (host/port/log level) and opens the browser unless `--no-browser`
+- [x] `planner` starts the server (host/port/log level) and opens the browser unless `--no-browser`
 
 ## Phase 4 – LLM
 

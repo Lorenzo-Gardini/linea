@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import pytest
 
 from planner.cli import main
@@ -7,6 +9,57 @@ from planner.cli import main
 def clean_env(monkeypatch):
     for var in ("ANTHROPIC_API_KEY", "PLANNER_PROVIDER", "PLANNER_MODEL", "PLANNER_PROJECTS_DIR"):
         monkeypatch.delenv(var, raising=False)
+
+
+@pytest.fixture(autouse=True)
+def runs(monkeypatch):
+    """Record the server start and the browser timer instead of running them."""
+    rec = SimpleNamespace(server=None, browser=None)
+
+    def fake_run(app, host, port, log_level):
+        rec.server = {"host": host, "port": port, "log_level": log_level}
+
+    class FakeTimer:
+        def __init__(self, interval, function, args):
+            rec.browser = args[0]
+
+        def start(self):
+            pass
+
+    monkeypatch.setattr("planner.cli.uvicorn.run", fake_run)
+    monkeypatch.setattr("planner.cli.threading.Timer", FakeTimer)
+    return rec
+
+
+def test_main_runs_server_with_flags(tmp_path, runs):
+    assert (
+        main(["--config", str(tmp_path / "s.json"), "--port", "9000", "--log-level", "DEBUG"]) == 0
+    )
+    assert runs.server == {"host": "127.0.0.1", "port": 9000, "log_level": "debug"}
+    assert runs.browser == "http://127.0.0.1:9000"
+
+
+def test_no_browser(tmp_path, runs):
+    main(["--config", str(tmp_path / "s.json"), "--no-browser"])
+    assert runs.browser is None
+    assert runs.server is not None
+
+
+def test_wildcard_host_opens_localhost(tmp_path, runs):
+    main(["--config", str(tmp_path / "s.json"), "--host", "0.0.0.0"])
+    assert runs.browser == "http://127.0.0.1:8765"
+
+
+def test_invalid_log_level_exits(tmp_path):
+    with pytest.raises(SystemExit):
+        main(["--config", str(tmp_path / "s.json"), "--log-level", "loud"])
+
+
+def test_corrupt_settings_does_not_start_server(tmp_path, runs):
+    cfg = tmp_path / "s.json"
+    cfg.write_text("{oops")
+    assert main(["--config", str(cfg)]) == 2
+    assert runs.server is None
 
 
 def test_help_lists_flags(capsys):

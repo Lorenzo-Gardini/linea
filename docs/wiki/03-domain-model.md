@@ -102,7 +102,9 @@ Markers reflect all unsaved changes regardless of origin (simpler and still answ
 ## Operations
 
 Every change to a project, from the LLM or the user, is an operation inside a **change set**.
-A change set is applied in order on a copy of the draft; each operation checks its own references when applied;
+A change set is applied in order on a copy of the draft; each operation checks its own references when applied
+(parent, dependencies, siblings, depth), so an operation may only reference nodes that exist at that point: add a node
+before depending on it;
 invariants I1–I7 are checked at the end. **Any failure rejects the whole change set** and the draft stays unchanged.
 Errors carry a code, a readable message and the index of the failing operation.
 

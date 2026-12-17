@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping, Sequence
 from enum import StrEnum
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, assert_never
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
@@ -182,13 +182,26 @@ def _apply(work: _Work, op: Operation, origin: Origin) -> None:
                     f"new node id {new.id} must be n{work.seq} or higher",
                 )
             if new.parent_id is not None:
+                if work.get(new.parent_id).parent_id is not None:
+                    raise DomainError(
+                        ErrorCode.DEPTH_EXCEEDED, f"{new.parent_id} is already an inner node"
+                    )
                 _promote(work, new.parent_id)
+            seen: set[str] = set()
+            for dep in new.depends_on:
+                if dep in seen:
+                    raise DomainError(ErrorCode.DUPLICATE_DEPENDENCY, f"{new.id} lists {dep} twice")
+                seen.add(dep)
+                _check_dependency(work, new.id, new.parent_id, dep)
             work.nodes[new.id] = Node.model_validate({**new.model_dump(), "completed": False})
             work.seq = number + 1
         case UpdateNode(id=node_id, changes=changes):
             work.replace(work.get(node_id), **changes.model_dump(include=changes.model_fields_set))
         case UpdateProject(changes=changes):
-            work.fields.update(changes.model_dump(include=changes.model_fields_set))
+            updates = changes.model_dump(include=changes.model_fields_set)
+            if any(value is None for value in updates.values()):
+                raise DomainError(ErrorCode.INVALID_VALUE, "project fields cannot be null")
+            work.fields.update(updates)
         case SetCompleted(id=node_id, completed=completed):
             if origin is not Origin.USER:
                 raise DomainError(ErrorCode.FORBIDDEN_ORIGIN, "only the user can set completion")
@@ -198,7 +211,7 @@ def _apply(work: _Work, op: Operation, origin: Origin) -> None:
             work.replace(node, completed=completed)
         case AddDependency(id=node_id, depends_on=dep):
             node = work.get(node_id)
-            work.get(dep)
+            _check_dependency(work, node_id, node.parent_id, dep)
             if dep in node.depends_on:
                 raise DomainError(
                     ErrorCode.DUPLICATE_DEPENDENCY, f"{node_id} already depends on {dep}"
@@ -219,6 +232,15 @@ def _apply(work: _Work, op: Operation, origin: Origin) -> None:
             for gone in removed:
                 del work.nodes[gone]
             _drop_dependencies_on(work, removed)
+        case _:
+            assert_never(op)
+
+
+def _check_dependency(work: _Work, node_id: str, parent_id: str | None, dep: str) -> None:
+    if dep == node_id:
+        raise DomainError(ErrorCode.SELF_DEPENDENCY, f"{node_id} depends on itself")
+    if work.get(dep).parent_id != parent_id:
+        raise DomainError(ErrorCode.NOT_SIBLING, f"{node_id} and {dep} are not siblings")
 
 
 def _move(work: _Work, node: Node, target: str | None) -> None:

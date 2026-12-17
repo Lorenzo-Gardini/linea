@@ -41,6 +41,7 @@ Model names are free text in settings (providers change model lineups often).
    - structure rules: max two levels, dependencies only between siblings, acyclic, prefer few top-level phases
      (typically 3–7) with 2–8 activities each; mostly sequential with parallel secondary activities where natural;
    - id rule: new nodes use ids `n<k>` with `k ≥ next_node_seq`, consecutive;
+   - order rule: operations run in order; add a node before any operation that references it;
    - never change completion; preserve nodes the user did not ask to change;
    - reply in the language of the user's last message; node content in the same language unless asked otherwise;
    - always answer by calling the `respond` tool.

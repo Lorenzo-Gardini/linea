@@ -16,7 +16,7 @@ Detailed implementation plans for each phase go in `docs/plans/` and link back h
 
 - [x] uv project skeleton (`pyproject.toml`, Python 3.14, ruff, mypy, pytest); verify all dependencies install on 3.14 — dependency resolution for all planned packages verified on 3.14 (2026-12-17)
 - [x] Model: Project, Node, Timing, Effort, ChatMessage + invariants I1–I7
-- [ ] Operations and `apply_change_set` (all-or-nothing, origin check, promotion/demotion, move, cascade delete, cycles)
+- [x] Operations and `apply_change_set` (all-or-nothing, origin check, promotion/demotion, move, cascade delete, cycles)
 - [ ] Derived values: kind, complete, status, progress, change markers
 
 ## Phase 2 – Storage and configuration

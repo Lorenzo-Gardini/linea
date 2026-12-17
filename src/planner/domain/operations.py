@@ -211,8 +211,46 @@ def _apply(work: _Work, op: Operation, origin: Origin) -> None:
                     ErrorCode.DEPENDENCY_ABSENT, f"{node_id} does not depend on {dep}"
                 )
             work.replace(node, depends_on=[d for d in node.depends_on if d != dep])
-        case MoveNode() | DeleteNode():
-            raise NotImplementedError(op.op)
+        case MoveNode(id=node_id, parent_id=target):
+            _move(work, work.get(node_id), target)
+        case DeleteNode(id=node_id):
+            work.get(node_id)
+            removed = {node_id} | {n.id for n in work.nodes.values() if n.parent_id == node_id}
+            for gone in removed:
+                del work.nodes[gone]
+            _drop_dependencies_on(work, removed)
+
+
+def _move(work: _Work, node: Node, target: str | None) -> None:
+    # A former parent left childless needs no demotion step: by I5 composites already have
+    # completed=False, so it simply becomes an open activity.
+    if target is not None:
+        if target == node.id:
+            raise DomainError(ErrorCode.DEPTH_EXCEEDED, f"{node.id} cannot be its own parent")
+        if work.get(target).parent_id is not None:
+            raise DomainError(ErrorCode.DEPTH_EXCEEDED, f"{target} is already an inner node")
+        if work.has_children(node.id):
+            raise DomainError(ErrorCode.DEPTH_EXCEEDED, f"composite {node.id} must stay top-level")
+    if node.parent_id == target:
+        return
+    former_siblings = {
+        n.id for n in work.nodes.values() if n.parent_id == node.parent_id and n.id != node.id
+    }
+    _drop_dependencies_on(work, {node.id}, only=former_siblings)
+    if target is not None:
+        _promote(work, target)
+    work.replace(
+        node,
+        parent_id=target,
+        depends_on=[d for d in node.depends_on if d not in former_siblings],
+    )
+
+
+def _drop_dependencies_on(work: _Work, removed: set[str], only: set[str] | None = None) -> None:
+    """Remove `removed` ids from the depends_on of every node (or only of the `only` nodes)."""
+    for n in list(work.nodes.values()):
+        if (only is None or n.id in only) and removed.intersection(n.depends_on):
+            work.replace(n, depends_on=[d for d in n.depends_on if d not in removed])
 
 
 def _promote(work: _Work, parent_id: str) -> None:

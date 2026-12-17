@@ -67,7 +67,8 @@ Example node:
 
 `done_when` is **not** a hard invariant (a user may add a node by hand and fill it later). An activity with an empty
 `done_when` is flagged in the UI as "not verifiable yet". The LLM response schema requires it for every activity it creates
-([09](09-llm-integration.md)).
+([09](09-llm-integration.md)), and `apply_change_set` with origin `llm` rejects an `add_node` with a blank `done_when`
+(`invalid_value`).
 
 ## Derived values (never stored)
 

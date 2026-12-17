@@ -141,3 +141,11 @@ def test_parse_operations_invalid_value_is_domain_error(raw):
 def test_parse_operations_roundtrip():
     ops = parse_operations([{"op": "add_dependency", "id": "n2", "depends_on": "n1"}])
     assert ops == [AddDependency(op="add_dependency", id="n2", depends_on="n1")]
+
+
+def test_llm_add_node_needs_done_when():
+    with pytest.raises(DomainError) as e:
+        apply_change_set(project(), [add("n1", done_when="  ")], Origin.LLM)
+    assert e.value.code is ErrorCode.INVALID_VALUE
+    assert e.value.op_index == 0
+    apply_change_set(project(), [add("n1")], Origin.USER)  # the user may fill it later

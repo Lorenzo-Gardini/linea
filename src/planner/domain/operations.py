@@ -173,6 +173,10 @@ def apply_change_set(project: Project, operations: Sequence[Operation], origin: 
 def _apply(work: _Work, op: Operation, origin: Origin) -> None:
     match op:
         case AddNode(node=new):
+            if origin is Origin.LLM and not new.done_when.strip():
+                raise DomainError(
+                    ErrorCode.INVALID_VALUE, f"{new.id} needs a done_when (an observable result)"
+                )
             if new.id in work.nodes:
                 raise DomainError(ErrorCode.DUPLICATE_ID, f"node id {new.id} already exists")
             number = int(new.id[1:])

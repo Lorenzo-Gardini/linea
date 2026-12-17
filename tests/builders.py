@@ -56,4 +56,5 @@ def add(id: str, parent: str | None = None, **fields: Any) -> Any:
     from planner.domain.operations import AddNode
 
     title = fields.pop("title", f"T {id}")
+    fields.setdefault("done_when", f"{id} done")  # required when the origin is the LLM
     return AddNode(op="add_node", node=NewNode(id=id, parent_id=parent, title=title, **fields))

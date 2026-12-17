@@ -1,5 +1,6 @@
 """Ports: what the application needs from the outside world (docs/wiki/05-architecture.md)."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
@@ -8,7 +9,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict
 
 from planner.application.settings import ResolvedSettings, Settings
-from planner.domain import Progress, Project
+from planner.domain import ChatMessage, Operation, Progress, Project
 
 
 class ProjectSummary(BaseModel):
@@ -75,3 +76,46 @@ class DraftStore(Protocol):
     def drop(self, project_id: UUID) -> None: ...
 
     def clear(self) -> None: ...
+
+
+class PlannerReply(BaseModel):
+    """The assistant's answer: chat text plus a change set already validated by the caller."""
+
+    message: str
+    operations: list[Operation]
+
+
+class PlannerError(Exception):
+    """The assistant could not produce an answer (provider failure, timeout); key-free."""
+
+
+class PlannerInvalid(PlannerError):
+    """The assistant's change set was still invalid after the retries (docs/wiki/09)."""
+
+
+class LlmNotConfigured(Exception):
+    """No provider, model or API key is configured."""
+
+
+class PlannerTool(Protocol):
+    """A future read-only tool the assistant may call before answering (docs/wiki/09)."""
+
+    name: str
+    description: str
+    args_schema: type[BaseModel]
+
+    async def run(self, args: BaseModel, project: Project) -> str: ...
+
+
+class ToolRegistry(Protocol):
+    def tools(self) -> list[PlannerTool]: ...
+
+
+class LLMPlanner(Protocol):
+    async def respond(
+        self,
+        project: Project,
+        history: list[ChatMessage],
+        user_message: str,
+        validate: Callable[[list[Operation]], None],
+    ) -> PlannerReply: ...

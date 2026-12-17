@@ -27,7 +27,7 @@ If code and wiki disagree, stop and resolve it: fix the code or update the wiki 
 
 ```bash
 uv run planner                 # run the app (http://127.0.0.1:8765)
-uv run pytest                  # backend tests
+uv run pytest                  # backend tests (real LLM smoke tests: uv run pytest -m llm)
 uv run ruff check && uv run ruff format --check && uv run mypy src
 cd frontend && npm run dev     # frontend dev server (proxies /api)
 cd frontend && npm test && npm run lint && npm run typecheck

@@ -36,11 +36,11 @@ Detailed implementation plans for each phase go in `docs/plans/` and link back h
 
 ## Phase 4 – LLM
 
-- [ ] Provider factory (anthropic, openai, google, xai, local, fake)
-- [ ] System prompt and payload assembly
-- [ ] `respond` tool schema from domain models; tool loop with empty registry; retries; plain-text fallback
-- [ ] ChatService + `/chat` endpoint; `/settings/test-llm`
-- [ ] Optional smoke tests (`-m llm`)
+- [x] Provider factory (anthropic, openai, google, xai, local, scripted via `PLANNER_FAKE_LLM`)
+- [x] System prompt and payload assembly
+- [x] `respond` tool schema from domain models; tool loop with empty registry; retries; plain-text fallback
+- [x] ChatService + `/chat` endpoint; `/settings/test-llm`
+- [x] Optional smoke tests (`-m llm`)
 
 ## Phase 5 – Functional frontend (→ working prototype)
 

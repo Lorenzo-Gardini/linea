@@ -117,6 +117,9 @@ A future LLM tool is a new `PlannerTool` registered in the `ToolRegistry` ([09](
 Bodies: `POST /projects {"title"}` (the UI sends the translated "New project"; returns 201 and the view);
 `POST /projects/{id}/changes {"operations": [...]}`; `POST /projects/{id}/save {"force": false}` (body optional);
 `POST /settings/validate-folder {"path", "create": false}` → `{path, exists, writable, created}`;
+`POST /projects/{id}/chat {"message"}` (non-empty) → `{view, reply, summary: {added, modified, deleted}}`, the summary
+counting this change set only; `POST /settings/test-llm` (no body) → always 200, `{"ok": true, "reply"}` (first 200
+characters) or `{"ok": false, "error"}` (key-free);
 `PUT /settings` takes only the fields to change (`projects_dir`, `language`, `provider`, `model`, `base_url`,
 `api_keys: {provider: key | null}`; a key containing `…` is the masked echo and is ignored); a new `projects_dir`
 must exist and be writable, and changing it drops every open draft. `discard` returns the view, or
@@ -127,7 +130,8 @@ base_revision}`; `ghosts` are the saved nodes shown as deleted.
 
 Errors are `{"error": {"code", "message", "op_index"}}`: domain errors and `invalid_value` 422 (with `op_index`),
 `invalid_request` 422 (never echoes input), `unreadable` 422, `invalid_folder` 422, `not_found` 404,
-`revision_conflict` 409 (adds `expected`, `actual`), `no_projects_dir` 409, `forbidden` 403, `settings_error` 500,
+`revision_conflict` 409 (adds `expected`, `actual`), `no_projects_dir` 409, `llm_not_configured` 409, `llm_invalid` 422
+(change set still invalid after the retries), `llm_error` 502 (provider failure or timeout, key-free), `forbidden` 403, `settings_error` 500,
 other HTTP errors `http_<status>` (e.g. `http_405`). A foreign Host header is refused by the middleware with a plain-text
 400 before any route runs. A projects folder must be an absolute path (after `~` expansion).
 

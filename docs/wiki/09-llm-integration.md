@@ -23,9 +23,10 @@ One active provider at a time, chosen in settings ([10](10-storage-and-configura
 | `google` | `model_provider="google_genai"` (`langchain-google-genai`) | |
 | `xai` | `model_provider="xai"` (`langchain-xai`) | Grok models |
 | `local` | `ChatOpenAI(base_url=…, api_key=key or "not-needed")` | LM Studio (`http://localhost:1234/v1`), vLLM (`http://localhost:8000/v1`), any OpenAI-compatible server. The model must support tool calling. |
-| `fake` | scripted replies | tests only, enabled by `PLANNER_ENABLE_FAKE_PROVIDER=1` |
+| scripted | `ScriptedChatModel` replays a JSON script | tests and end-to-end runs only: env `PLANNER_FAKE_LLM=<script.json>` replaces whatever provider is configured. The script is a list of `{"message", "operations"}` (a `respond` call) or `{"text"}` (plain text). |
 
-Model names are free text in settings (providers change model lineups often).
+Model names are free text in settings (providers change model lineups often). A missing provider, model or cloud
+API key raises `LlmNotConfigured` (API `llm_not_configured`).
 
 ## What the model receives
 
@@ -60,7 +61,12 @@ Model names are free text in settings (providers change model lineups often).
 ```
 
 The JSON Schema of `respond` is generated from the Pydantic operation models (minus `set_completed`), so the prompt,
-the schema and the domain cannot drift apart. In `add_node`, `done_when` is required and non-empty.
+the schema and the domain cannot drift apart. In `add_node`, `done_when` is required and non-empty (the domain also
+rejects a blank one when the origin is `llm`, because models may ignore schema constraints).
+
+The schema is made portable before it is sent: `$ref`s are inlined, `oneOf` becomes `anyOf`, `const` becomes a
+one-value `enum`, and `discriminator` and model `title`s are removed. Cloud providers are called with
+`tool_choice="any"` (the model must call a tool); `local` is not forced, because server support varies.
 
 ## Loop, validation and retries
 
@@ -73,7 +79,15 @@ bind_tools([*registry.tools(), respond]) ──► model
    └─ plain text, no tool    → one retry reminding to call respond; then accept the text as a message with no operations
 ```
 
-After the final failed retry the user sees "The assistant's changes could not be applied: <reason>" and the draft is unchanged.
+After the final failed retry the user sees "The assistant's changes could not be applied: <reason>" (`PlannerInvalid`,
+API `llm_invalid` 422) and the plan is unchanged. A provider failure or the 120 s timeout raises `PlannerError`
+(API `llm_error` 502); its message passes through `scrub`, which replaces every configured API key with its masked
+form. INFO logs record the model class, attempt and duration; content only at DEBUG (N13).
+
+`ChatService` stores the user message in the draft before calling the model, so it stays in the chat whatever
+happens next (except `llm_not_configured`: the request never reaches a model and nothing is stored). Other requests
+can run while the model thinks (ADR-0010), so `validate` checks the change set against the draft as it is at that
+moment and the reply is applied to the current draft: a tick made meanwhile is kept.
 
 ## Future tools
 

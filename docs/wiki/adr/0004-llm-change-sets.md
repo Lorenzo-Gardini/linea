@@ -21,3 +21,8 @@ the model with the error (max 2 retries). Future tools join the same tool-callin
 ## Consequences
 Requires a model with tool calling (all supported providers; for local servers it depends on the model).
 Plain-text answers are tolerated as clarifications after one retry.
+
+**Amended 2026-12-17 (phase 4):** the domain itself rejects an `add_node` with a blank `done_when` when the origin is
+`llm` (models may ignore schema constraints); the tool schema is sent in a portable form (inlined `$ref`s, `anyOf`,
+no `discriminator`); the model is forced to call a tool (`tool_choice="any"`) except for `local` servers. Tests use a
+scripted chat model selected by `PLANNER_FAKE_LLM`, not a `fake` provider value.

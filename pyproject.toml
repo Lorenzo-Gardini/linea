@@ -47,4 +47,5 @@ files = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
+addopts = "-q -m 'not llm'"
+markers = ["llm: calls a real LLM provider (opt-in: -m llm)"]

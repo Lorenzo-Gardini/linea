@@ -155,6 +155,7 @@ class LangChainPlanner:
             type(self._model).__name__,
             time.monotonic() - started,
         )
+        log.debug("assistant reply: %r, tool calls: %r", reply.content, reply.tool_calls)  # N13
         if not isinstance(reply, AIMessage):
             raise PlannerError("the assistant returned an unexpected reply")
         return reply

@@ -117,6 +117,13 @@ Errors carry a code, a readable message and the index of the failing operation.
 | `update_project` | `changes`: subset of `title, goal, context` | Replaces project fields. |
 | `set_completed` | `id`, `completed: bool` | Only from origin `user`; only on activities. |
 
+Error codes (`ErrorCode`): `invalid_value` (a field fails validation), `duplicate_id`, `id_sequence`
+(new id below `next_node_seq`, or existing id not below it), `unknown_node`, `depth_exceeded` (third level, moving a
+composite under a node, or a node under itself), `not_sibling`, `self_dependency`, `duplicate_dependency`,
+`dependency_absent`, `cycle`, `composite_completed`, `not_activity` (`set_completed` on a composite), `forbidden_origin`
+(`set_completed` from the LLM). Raw operations are parsed with `parse_operations`, which reports invalid input as
+`invalid_value` with the index of the offending operation. Percentages round half up (12.5 % → 13 %).
+
 Example LLM change set:
 
 ```json

@@ -69,3 +69,29 @@ def _leaves(project: Project, root: str | None) -> list[Node]:
     if root not in parents:
         return [project.node(root)]
     return project.children_of(root)  # two levels max: children of a composite are leaves
+
+
+class ChangeMarker(StrEnum):
+    ADDED = "added"
+    MODIFIED = "modified"
+    DELETED = "deleted"
+
+
+def change_markers(draft: Project, saved: Project | None) -> dict[str, ChangeMarker]:
+    """Unsaved differences per node. Completion changes are not modifications."""
+    if saved is None:
+        return {}
+    before = {n.id: n for n in saved.nodes}
+    after = {n.id: n for n in draft.nodes}
+    markers: dict[str, ChangeMarker] = {}
+    for node_id, n in after.items():
+        old = before.get(node_id)
+        if old is None:
+            markers[node_id] = ChangeMarker.ADDED
+        elif old.model_dump(exclude={"completed"}) != n.model_dump(exclude={"completed"}):
+            markers[node_id] = ChangeMarker.MODIFIED
+    deleted = before.keys() - after.keys()
+    for node_id in deleted:
+        if before[node_id].parent_id not in deleted:  # only the parent's ghost is shown
+            markers[node_id] = ChangeMarker.DELETED
+    return markers

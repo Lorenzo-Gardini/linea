@@ -21,7 +21,7 @@ Detailed implementation plans for each phase go in `docs/plans/` and link back h
 
 ## Phase 2 – Storage and configuration
 
-- [ ] JSON project repository: atomic writes, revision check, trash, unreadable files, `schema_version`
+- [x] JSON project repository: atomic writes, revision check, trash, unreadable files, `schema_version`
 - [ ] Index cache with rebuild
 - [ ] Settings: file (mode 600) + env + CLI precedence with sources; masking
 - [ ] CLI entry point `planner` (flags from [10](10-storage-and-configuration.md)), opens browser

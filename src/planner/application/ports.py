@@ -1,5 +1,6 @@
 """Ports: what the application needs from the outside world (docs/wiki/05-architecture.md)."""
 
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
 from uuid import UUID
@@ -56,3 +57,21 @@ class SettingsStore(Protocol):
     def load(self) -> ResolvedSettings: ...
 
     def save(self, settings: Settings) -> None: ...
+
+
+@dataclass(frozen=True)
+class Draft:
+    """The working copy of a project and the saved revision it is based on (ADR-0005)."""
+
+    project: Project
+    base_revision: int
+
+
+class DraftStore(Protocol):
+    def get(self, project_id: UUID) -> Draft | None: ...
+
+    def put(self, draft: Draft) -> None: ...
+
+    def drop(self, project_id: UUID) -> None: ...
+
+    def clear(self) -> None: ...

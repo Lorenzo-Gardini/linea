@@ -15,7 +15,8 @@ from planner.application.ports import (
     RevisionConflict,
     UnreadableProject,
 )
-from planner.domain import NodeKind, Project, Status, kind, progress, status
+from planner.application.views import summarize
+from planner.domain import Project
 
 INDEX_SCHEMA_VERSION = 1
 
@@ -24,23 +25,6 @@ class _IndexEntry(ProjectSummary):
     # file fingerprint: the entry is reused while the file's (mtime_ns, size) is unchanged
     mtime_ns: int
     size: int
-
-
-def summarize(project: Project) -> ProjectSummary:
-    ready = [
-        n
-        for n in project.nodes
-        if kind(project, n.id) is NodeKind.ACTIVITY and status(project, n.id) is Status.READY
-    ]
-    return ProjectSummary(
-        id=project.id,
-        title=project.title,
-        goal_excerpt=project.goal[:160],
-        updated_at=project.updated_at,
-        revision=project.revision,
-        progress=progress(project),
-        ready_count=len(ready),
-    )
 
 
 class JsonProjectRepository:

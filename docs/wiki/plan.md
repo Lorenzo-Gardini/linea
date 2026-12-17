@@ -24,13 +24,14 @@ Detailed implementation plans for each phase go in `docs/plans/` and link back h
 - [x] JSON project repository: atomic writes, revision check, trash, unreadable files, `schema_version`
 - [x] Index cache with rebuild
 - [x] Settings: file (mode 600) + env + CLI precedence with sources; masking
-- [ ] CLI entry point `planner` (flags from [10](10-storage-and-configuration.md)), opens browser
+- [x] CLI entry point `planner` (flags from [10](10-storage-and-configuration.md)); prints resolved settings (server and browser in phase 3)
 
 ## Phase 3 – Application and API
 
 - [ ] In-memory draft store; ProjectService (create, open, change, save, conflict, discard, trash)
 - [ ] REST API from [05](05-architecture.md) with TestClient tests
 - [ ] Static SPA serving
+- [ ] `planner` starts the server (host/port/log level) and opens the browser unless `--no-browser`
 
 ## Phase 4 – LLM
 

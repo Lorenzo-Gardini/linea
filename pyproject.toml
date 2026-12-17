@@ -6,6 +6,9 @@ readme = "README.md"
 requires-python = ">=3.14"
 dependencies = ["pydantic>=2.12"]
 
+[project.scripts]
+planner = "planner.cli:main"
+
 [dependency-groups]
 dev = ["pytest", "pytest-cov", "ruff", "mypy"]
 

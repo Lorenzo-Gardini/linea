@@ -1,0 +1,74 @@
+"""`planner` command (docs/wiki/10-storage-and-configuration.md § Precedence)."""
+
+import argparse
+import os
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+from planner.adapters.config.store import JsonSettingsStore, SettingsError, default_settings_path
+from planner.application.settings import CliOverrides, Language, Provider, mask_key
+
+LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="planner",
+        description="Turn personal goals into a plan of SMART activities. "
+        "Flags override environment variables, which override the settings file; "
+        "flags are never saved.",
+    )
+    parser.add_argument("--provider", choices=[p.value for p in Provider], help="LLM provider")
+    parser.add_argument("--model", help="model name")
+    parser.add_argument(
+        "--api-key", help="API key for the active provider (prefer environment variables)"
+    )
+    parser.add_argument("--base-url", help="base URL of a local OpenAI-compatible server")
+    parser.add_argument("--projects-dir", help="folder holding the project files")
+    parser.add_argument("--language", choices=[lang.value for lang in Language])
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--no-browser", action="store_true", help="do not open the browser")
+    parser.add_argument("--config", help="settings file path")
+    parser.add_argument("--log-level", default=os.environ.get("PLANNER_LOG_LEVEL", "INFO"))
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    overrides = CliOverrides(
+        projects_dir=args.projects_dir,
+        provider=args.provider,
+        model=args.model,
+        api_key=args.api_key,
+        base_url=args.base_url,
+        language=args.language,
+    )
+    path = Path(args.config).expanduser() if args.config else default_settings_path(os.environ)
+    try:
+        settings = JsonSettingsStore(path, os.environ, overrides).load()
+    except SettingsError as e:
+        print(f"planner: {e}", file=sys.stderr)
+        return 2
+    if args.host not in LOCAL_HOSTS:
+        print(
+            f"planner: warning: listening on {args.host} exposes your plans and API keys "
+            "to the network",
+            file=sys.stderr,
+        )
+    provider = settings.provider.value
+    key = settings.api_keys[provider] if provider else None
+    print(f"Settings file: {path}")
+    for label, item in (
+        ("Projects folder", settings.projects_dir),
+        ("Language", settings.language),
+        ("Provider", settings.provider),
+        ("Model", settings.model),
+        ("Base URL", settings.base_url),
+    ):
+        print(f"{label}: {item.value or '-'} ({item.source})")
+    if key is not None:
+        print(f"API key: {mask_key(key.value) or '-'} ({key.source})")
+    print("Web server: available from phase 3.")
+    return 0

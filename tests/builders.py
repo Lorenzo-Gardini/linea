@@ -48,3 +48,12 @@ def project(*nodes: Node, next_node_seq: int | None = None, **fields: Any) -> Pr
             "next_node_seq": next_node_seq,
         }
     )
+
+
+def add(id: str, parent: str | None = None, **fields: Any) -> Any:
+    """An `add_node` operation (import kept local so model tests do not need operations)."""
+    from planner.domain.model import NewNode
+    from planner.domain.operations import AddNode
+
+    title = fields.pop("title", f"T {id}")
+    return AddNode(op="add_node", node=NewNode(id=id, parent_id=parent, title=title, **fields))

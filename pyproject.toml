@@ -19,7 +19,7 @@ dev = [
     "pytest-cov",
     "ruff",
     "mypy",
-    "httpx>=0.29.0",
+    "httpx2>=2.18.1",
 ]
 
 [build-system]

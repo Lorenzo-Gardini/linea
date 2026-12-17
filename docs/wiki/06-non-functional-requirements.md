@@ -15,3 +15,4 @@
 | N11 | Browsers | Latest Chrome, Firefox and Safari on desktop. |
 | N12 | Code quality | `ruff` (lint + format), `mypy --strict` on `src/`, TypeScript `strict`, ESLint. |
 | N13 | Observability | Plain logging to stdout (INFO by default, `--log-level`); LLM requests logged without content or keys at INFO, with content at DEBUG. |
+| N14 | Local hardening | Only localhost Host headers are accepted; state-changing API calls require the `X-Planner: 1` header, so other web pages cannot drive the API (ADR-0010). |

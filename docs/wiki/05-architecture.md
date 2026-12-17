@@ -114,7 +114,26 @@ A future LLM tool is a new `PlannerTool` registered in the `ToolRegistry` ([09](
 | `POST /projects/{id}/discard` | Revert plan to saved version (chat kept). |
 | `DELETE /projects/{id}` | Move to trash. |
 
-Everything else serves the SPA from `src/planner/static`.
+Bodies: `POST /projects {"title"}` (the UI sends the translated "New project"; returns 201 and the view);
+`POST /projects/{id}/changes {"operations": [...]}`; `POST /projects/{id}/save {"force": false}` (body optional);
+`POST /settings/validate-folder {"path", "create": false}` → `{path, exists, writable, created}`;
+`PUT /settings` takes only the fields to change (`projects_dir`, `language`, `provider`, `model`, `base_url`,
+`api_keys: {provider: key | null}`; a key containing `…` is the masked echo and is ignored); a new `projects_dir`
+must exist and be writable, and changing it drops every open draft. `discard` returns the view, or
+`{"abandoned": true}` for a never-saved project. `DELETE` returns 204.
+
+The project view is `{project, progress, ready_count, nodes: {id: {kind, status, progress, marker}}, ghosts, dirty,
+base_revision}`; `ghosts` are the saved nodes shown as deleted.
+
+Errors are `{"error": {"code", "message", "op_index"}}`: domain errors and `invalid_value` 422 (with `op_index`),
+`invalid_request` 422 (never echoes input), `unreadable` 422, `invalid_folder` 422, `not_found` 404,
+`revision_conflict` 409 (adds `expected`, `actual`), `no_projects_dir` 409, `forbidden` 403, `settings_error` 500.
+
+Every `/api` request other than GET/HEAD must send the header `X-Planner: 1`, and only localhost Host headers are
+accepted ([ADR-0010](adr/0010-concurrency-and-local-security.md)). The OpenAPI docs are at `/api/docs`.
+
+Everything else serves the SPA from `src/planner/static` (unknown paths return `index.html`; without a build, a
+placeholder page).
 
 ## Chat data flow
 
@@ -127,4 +146,5 @@ Everything else serves the SPA from `src/planner/static`.
 ## Draft storage
 
 Drafts live in memory in the server process ([ADR-0005](adr/0005-server-side-draft.md)). A server restart loses unsaved drafts;
-the browser warns before closing a tab with unsaved changes. Single user, single process: no locking beyond the revision check.
+the browser warns before closing a tab with unsaved changes. Requests are handled one at a time in a single event loop
+([ADR-0010](adr/0010-concurrency-and-local-security.md)), so no locking is needed beyond the revision check.

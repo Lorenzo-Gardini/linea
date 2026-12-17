@@ -28,10 +28,10 @@ Detailed implementation plans for each phase go in `docs/plans/` and link back h
 
 ## Phase 3 – Application and API
 
-- [ ] Serialize saves per project (lock in the repository) — routes run in a threadpool
+- [x] Serialize saves per project — by running every route in the single event loop (ADR-0010), no lock needed
 - [x] In-memory draft store; ProjectService (create, open, change, save, conflict, discard, trash)
-- [ ] REST API from [05](05-architecture.md) with TestClient tests
-- [ ] Static SPA serving
+- [x] REST API from [05](05-architecture.md) with TestClient tests
+- [x] Static SPA serving
 - [ ] `planner` starts the server (host/port/log level) and opens the browser unless `--no-browser`
 
 ## Phase 4 – LLM
@@ -96,7 +96,7 @@ the commit. Remove nothing: ticked items are the record.
 - [ ] `os.replace` turns a symlinked `settings.json` or project file into a regular file. Fix: resolve the path first.
 - [ ] A settings path that is a directory or unreadable raises a raw `OSError` traceback instead of exit code 2.
       Fix: catch `OSError` in `JsonSettingsStore.read_file`.
-- [ ] Concurrent saves of the same project can lose an update (check-then-write without a lock) — scheduled as a phase 3 task.
+- [x] Concurrent saves of the same project can lose an update — closed in phase 3 by ADR-0010 (single event loop).
 - [ ] A project file deleted between `glob` and `stat` (sync client, concurrent trash) crashes a listing.
 - [ ] `--api-key` without a resolved provider is silently ignored. Fix: warn on stderr.
 - [ ] Nits: `schema_version: true` or `0` is accepted as version 1; `mask_key` shows 6 of 10 characters of a 10-character key;

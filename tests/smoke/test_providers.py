@@ -28,7 +28,11 @@ def test_provider_returns_a_valid_change_set(provider: Provider) -> None:
         pytest.skip(f"set PLANNER_SMOKE_{provider.name}_MODEL")
     chat_model = build_chat_model(resolved(provider, model, key, base_url), env={})
     planner = LangChainPlanner(
-        chat_model, StaticToolRegistry(), force_tool=provider is not Provider.LOCAL, keys=[key]
+        chat_model,
+        StaticToolRegistry(),
+        force_tool=provider is not Provider.LOCAL,
+        simple_unions=provider is Provider.GOOGLE,
+        keys=[key],
     )
     project = new_project("Hydration", T0)
 

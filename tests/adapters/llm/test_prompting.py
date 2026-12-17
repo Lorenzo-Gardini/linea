@@ -102,3 +102,21 @@ def test_system_prompt_rules() -> None:
         "siblings",
     ):
         assert phrase in text, phrase
+
+
+def test_google_request_keeps_operation_schema() -> None:
+    from langchain_google_genai import ChatGoogleGenerativeAI
+
+    model = ChatGoogleGenerativeAI(model="gemini-test", google_api_key="k")
+    bound = model.bind_tools([respond_tool_schema(simple_unions=True)], tool_choice="any")
+    request = model._prepare_request([HumanMessage("hi")], **bound.kwargs)  # offline
+    params = request["config"].tools[0].function_declarations[0].parameters
+    item = params.model_dump(exclude_none=True, mode="json")["properties"]["operations"]["items"]
+    assert set(item["properties"]["op"]["enum"]) == LLM_OPS
+    assert item["required"] == ["op"]
+    assert "done_when" in item["properties"]["node"]["properties"]
+    assert {"id", "parent_id", "depends_on", "changes"} <= item["properties"].keys()
+    timing = item["properties"]["node"]["properties"]["timing"]
+    assert set(timing["properties"]["kind"]["enum"]) == {"none", "deadline", "cadence"}
+    changes = item["properties"]["changes"]["properties"]
+    assert {"done_when", "goal", "context", "timing"} <= changes.keys()

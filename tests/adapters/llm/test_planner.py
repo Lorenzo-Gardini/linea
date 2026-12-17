@@ -160,3 +160,10 @@ def test_local_not_forced() -> None:
     model = ScriptedChatModel(responses=[respond_call("ok", [])])
     _run(model, force_tool=False)
     assert model.bind_kwargs == {}
+
+
+def test_simple_unions_flag_reaches_bound_schema() -> None:
+    model = ScriptedChatModel(responses=[respond_call("ok", [])])
+    _run(model, simple_unions=True)
+    items = model.bound_tools[0]["function"]["parameters"]["properties"]["operations"]["items"]
+    assert "anyOf" not in items

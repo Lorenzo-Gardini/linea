@@ -72,6 +72,7 @@ class LangChainPlanner:
         registry: ToolRegistry,
         *,
         force_tool: bool = True,
+        simple_unions: bool = False,
         today: Callable[[], date] = date.today,
         timeout: float = 120.0,
         max_retries: int = 2,
@@ -81,6 +82,7 @@ class LangChainPlanner:
         self._model = model
         self._registry = registry
         self._force_tool = force_tool
+        self._simple_unions = simple_unions
         self._today = today
         self._timeout = timeout
         self._max_retries = max_retries
@@ -95,7 +97,10 @@ class LangChainPlanner:
         validate: Callable[[list[Operation]], None],
     ) -> PlannerReply:
         tools = {t.name: t for t in self._registry.tools()}
-        schemas = [respond_tool_schema(), *(_tool_schema(t) for t in tools.values())]
+        schemas = [
+            respond_tool_schema(self._simple_unions),
+            *(_tool_schema(t) for t in tools.values()),
+        ]
         extra = {"tool_choice": "any"} if self._force_tool else {}
         bound = self._model.bind_tools(schemas, **extra)
         messages = build_messages(project, history, user_message, self._today())

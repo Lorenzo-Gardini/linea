@@ -124,3 +124,12 @@ def test_chat_requires_custom_header(tmp_path, folder):
     pid = new_project(client)
     r = client.post(f"/api/projects/{pid}/chat", json={"message": "hi"}, headers={"X-Planner": ""})
     assert r.status_code == 403
+
+
+def test_google_gets_simple_unions(tmp_path, folder):
+    model, factory = scripted(respond_call("ok", []))
+    client = chat_client(tmp_path, folder, factory, provider="google")
+    pid = new_project(client)
+    assert client.post(f"/api/projects/{pid}/chat", json={"message": "hi"}).status_code == 200
+    items = model.bound_tools[0]["function"]["parameters"]["properties"]["operations"]["items"]
+    assert "anyOf" not in items

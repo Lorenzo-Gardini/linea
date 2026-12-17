@@ -50,14 +50,77 @@ def _portable(node: Any, defs: dict[str, Any]) -> Any:
     return out
 
 
-def respond_tool_schema() -> dict[str, Any]:
+def _branches(node: dict[str, Any]) -> list[Any]:
+    out: list[Any] = []
+    for branch in node["anyOf"]:
+        out.extend(_branches(branch) if "anyOf" in branch else [branch])
+    return out
+
+
+def _merge_objects(objects: list[dict[str, Any]]) -> dict[str, Any]:
+    fields: dict[str, list[Any]] = {}
+    variants = []
+    for obj in objects:
+        props = obj.get("properties", {})
+        tags = [f"{n}={p['enum'][0]}" for n, p in props.items() if len(p.get("enum", ())) == 1]
+        variants.append(f"{' '.join(tags) or 'variant'} needs {', '.join(obj.get('required', []))}")
+        for name, sub in props.items():
+            if sub not in fields.setdefault(name, []):
+                fields[name].append(sub)
+    merged: dict[str, Any] = {}
+    for name, subs in fields.items():
+        if len(subs) == 1:
+            merged[name] = subs[0]
+        elif all("enum" in sub for sub in subs):  # discriminator: one enum with every value
+            merged[name] = {**subs[0], "enum": [v for sub in subs for v in sub["enum"]]}
+            merged[name].pop("default", None)
+        else:
+            merged[name] = _simplify({"anyOf": subs})
+    required = [
+        r
+        for r in objects[0].get("required", [])
+        if all(r in o.get("required", []) for o in objects)
+    ]
+    return {
+        "type": "object",
+        "description": "; ".join(variants),
+        "properties": merged,
+        "required": required,
+    }
+
+
+def _simplify(node: Any) -> Any:
+    """Merge unions of objects into one object, for converters that keep one anyOf branch."""
+    if isinstance(node, list):
+        return [_simplify(item) for item in node]
+    if not isinstance(node, dict):
+        return node
+    node = {k: _simplify(v) for k, v in node.items() if k != "additionalProperties"}
+    if "properties" in node:
+        node["properties"] = {n: _simplify(sub) for n, sub in node["properties"].items()}
+    if "anyOf" not in node:
+        return node
+    branches = _branches(node)
+    objects = [b for b in branches if b.get("type") == "object"]
+    nullable = any(b.get("type") == "null" for b in branches)
+    if len(objects) < 2 or len(objects) + nullable != len(branches):
+        return {**{k: v for k, v in node.items() if k != "anyOf"}, "anyOf": branches}
+    merged = _merge_objects(objects)
+    rest = {k: v for k, v in node.items() if k not in ("anyOf", "default")}
+    return {**rest, "anyOf": [merged, {"type": "null"}]} if nullable else {**rest, **merged}
+
+
+def respond_tool_schema(simple_unions: bool = False) -> dict[str, Any]:
     raw = _Respond.model_json_schema()
     params = _portable(raw, raw.get("$defs", {}))
-    for variant in params["properties"]["operations"]["items"]["anyOf"]:
+    operations = params["properties"]["operations"]
+    for variant in operations["items"]["anyOf"]:
         if variant["properties"]["op"]["enum"] == ["add_node"]:
             new_node = variant["properties"]["node"]
             new_node["required"] = [*new_node.get("required", []), "done_when"]
             new_node["properties"]["done_when"]["minLength"] = 1
+    if simple_unions:  # Google: langchain-google-genai drops or truncates anyOf branches
+        params = _simplify(params)
     return {
         "type": "function",
         "function": {

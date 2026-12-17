@@ -140,6 +140,7 @@ def create_app(
             model_factory(resolved),
             StaticToolRegistry(),
             force_tool=resolved.provider.value is not Provider.LOCAL,
+            simple_unions=resolved.provider.value is Provider.GOOGLE,
             keys=_keys(resolved),
         )
         repository = JsonProjectRepository(resolved.projects_dir.value)

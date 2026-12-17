@@ -35,15 +35,20 @@ Written with 2-space indentation and keys in the order above (readable diffs if 
   "schema_version": 1,
   "projects": [
     { "id": "6f1c…", "title": "…", "goal_excerpt": "first 160 chars", "updated_at": "…",
-      "revision": 3, "progress": {"done": 2, "total": 12, "percent": 21}, "ready_count": 3 }
+      "revision": 3, "progress": {"done": 2, "total": 12, "percent": 21}, "ready_count": 3,
+      "readable": true, "error": null, "mtime_ns": 1797500000000000000, "size": 4211 }
   ]
 }
 ```
 
 `ready_count` counts activities (leaves) with status `READY`.
 
-Rebuilt from the project files when it is missing, unparsable, or when the set of `(id, revision)` differs from the files present.
-Updated after every save and trash.
+Project files are `<uuid>.json` files whose name is a canonical UUID; anything else in the folder is ignored and never touched.
+On every listing the index is refreshed incrementally: an entry is reused while its file's `(mtime_ns, size)` fingerprint is
+unchanged, otherwise that file is re-read; entries of removed files are dropped. A missing, corrupt or other-version index is
+simply rebuilt. A file that cannot be loaded (bad JSON, newer schema, broken invariant) gets an entry with `readable: false`,
+its file name as title and the reason in `error`, and is listed after the readable projects. Save and trash refresh the index;
+the saved project is always re-read regardless of its fingerprint.
 
 ## Writes
 

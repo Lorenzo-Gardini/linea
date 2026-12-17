@@ -9,3 +9,5 @@ missing, corrupt or stale. Changing the projects folder only re-points the app; 
 ## Consequences
 A broken index can never lose data; folders synced from another machine just work. Listing many projects requires the
 index to be fresh (cheap check on `(id, revision)` pairs).
+
+**Amended 2026-12-17:** freshness uses each file's `(mtime_ns, size)` fingerprint instead of `(id, revision)`, so checking it needs only `stat`, and only changed files are re-read.

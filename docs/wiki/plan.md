@@ -29,7 +29,7 @@ Detailed implementation plans for each phase go in `docs/plans/` and link back h
 ## Phase 3 – Application and API
 
 - [ ] Serialize saves per project (lock in the repository) — routes run in a threadpool
-- [ ] In-memory draft store; ProjectService (create, open, change, save, conflict, discard, trash)
+- [x] In-memory draft store; ProjectService (create, open, change, save, conflict, discard, trash)
 - [ ] REST API from [05](05-architecture.md) with TestClient tests
 - [ ] Static SPA serving
 - [ ] `planner` starts the server (host/port/log level) and opens the browser unless `--no-browser`

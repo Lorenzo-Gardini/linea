@@ -67,6 +67,13 @@ rejects a blank one when the origin is `llm`, because models may ignore schema c
 The schema is made portable before it is sent: `$ref`s are inlined, `oneOf` becomes `anyOf`, `const` becomes a
 one-value `enum`, and `discriminator` and model `title`s are removed. Cloud providers are called with
 `tool_choice="any"` (the model must call a tool); `local` is not forced, because server support varies.
+For `google` the schema is further simplified, because `langchain-google-genai` drops `anyOf` inside array items and
+keeps only one branch of other unions: every union of objects becomes one object with all fields, the discriminator
+enums joined (`op`, `kind`) and each variant's required fields listed in its description. The domain and the retry loop
+still check every operation.
+
+A tool call whose arguments are not valid JSON (`invalid_tool_calls`) gets a tool result asking for valid JSON and
+counts as a retry. If the user saves while the model is thinking, the reply is applied to the just-saved version.
 
 ## Loop, validation and retries
 

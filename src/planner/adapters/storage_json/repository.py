@@ -1,5 +1,6 @@
 """Projects as one JSON file each, plus a trash folder (ADR-0007)."""
 
+import contextlib
 import json
 import os
 from datetime import UTC, datetime
@@ -51,9 +52,12 @@ class JsonProjectRepository:
 
     def _read(self, path: Path) -> Project:
         try:
-            return load_project(path.read_text(encoding="utf-8"))
+            project = load_project(path.read_text(encoding="utf-8"))
         except Exception as e:  # any parse/validation failure means "unreadable", never "fix it"
             raise UnreadableProject(f"{path.name}: {e}") from e
+        if str(project.id) != path.stem:  # a copied file would otherwise overwrite the original
+            raise UnreadableProject(f"{path.name}: contains project {project.id}")
+        return project
 
     def list_summaries(self) -> list[ProjectSummary]:
         entries = self._refresh_index()
@@ -100,6 +104,7 @@ class JsonProjectRepository:
             cached = old.get(project_id)
             if (
                 cached is not None
+                and cached.readable  # unreadable files may become readable (upgrade, chmod)
                 and project_id != changed
                 and (cached.mtime_ns, cached.size) == (st.st_mtime_ns, st.st_size)
             ):
@@ -119,7 +124,10 @@ class JsonProjectRepository:
                 "schema_version": INDEX_SCHEMA_VERSION,
                 "projects": [e.model_dump(mode="json") for e in entries],
             }
-            write_atomic(self.root / "index.json", json.dumps(data, indent=2, ensure_ascii=False))
+            with contextlib.suppress(OSError):  # only a cache: a failed write must never block
+                write_atomic(
+                    self.root / "index.json", json.dumps(data, indent=2, ensure_ascii=False)
+                )
         return entries
 
     def get(self, project_id: UUID) -> Project | None:

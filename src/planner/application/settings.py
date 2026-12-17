@@ -1,12 +1,12 @@
 """Settings and their resolution: CLI > environment > settings file > default (ADR-0006)."""
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Provider(StrEnum):
@@ -29,16 +29,21 @@ class Source(StrEnum):
     DEFAULT = "default"
 
 
+_NO_INPUT_IN_ERRORS = ConfigDict(hide_input_in_errors=True)  # errors must never echo keys
+
+
 class LlmSettings(BaseModel):
+    model_config = _NO_INPUT_IN_ERRORS
     provider: Provider | None = None
     model: str | None = None
     base_url: str | None = None
-    api_keys: dict[Provider, str | None] = {}
+    api_keys: dict[Provider, str | None] = Field(default={}, repr=False)
 
 
 class Settings(BaseModel):
     """Contents of the settings file."""
 
+    model_config = _NO_INPUT_IN_ERRORS
     schema_version: Literal[1] = 1
     projects_dir: str | None = None
     language: Language | None = None
@@ -49,7 +54,7 @@ class CliOverrides(BaseModel):
     projects_dir: str | None = None
     provider: Provider | None = None
     model: str | None = None
-    api_key: str | None = None
+    api_key: str | None = Field(default=None, repr=False)
     base_url: str | None = None
     language: Language | None = None
 
@@ -67,7 +72,7 @@ class ResolvedSettings:
     provider: Sourced[Provider | None]
     model: Sourced[str | None]
     base_url: Sourced[str | None]
-    api_keys: dict[Provider, Sourced[str | None]]
+    api_keys: dict[Provider, Sourced[str | None]] = field(repr=False)
 
 
 DEFAULT_MODELS: Mapping[Provider, str] = {Provider.ANTHROPIC: "claude-sonnet-5-5"}

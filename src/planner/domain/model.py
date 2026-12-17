@@ -3,7 +3,7 @@ from enum import StrEnum
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
 
 from planner.domain.errors import DomainError, ErrorCode
 
@@ -74,7 +74,7 @@ class ChatMessage(BaseModel):
     model_config = _FROZEN
     role: Role
     content: str
-    created_at: dt.datetime
+    created_at: AwareDatetime
 
 
 class Project(BaseModel):
@@ -88,8 +88,8 @@ class Project(BaseModel):
     nodes: list[Node] = []
     next_node_seq: Annotated[int, Field(ge=1)] = 1
     revision: Annotated[int, Field(ge=0)] = 0
-    created_at: dt.datetime
-    updated_at: dt.datetime
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
     chat: list[ChatMessage] = []
 
     def node(self, node_id: str) -> Node:

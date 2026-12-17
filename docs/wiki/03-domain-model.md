@@ -14,7 +14,7 @@ Project (aggregate root)
 ├── nodes: list[Node]
 ├── next_node_seq: int            (next free number for NodeId)
 ├── revision: int                 (0 = never saved)
-├── created_at, updated_at: datetime (UTC, ISO 8601)
+├── created_at, updated_at: datetime with timezone (ISO 8601; naive values are rejected)
 └── chat: list[ChatMessage]
 
 Node (entity, identity = NodeId)

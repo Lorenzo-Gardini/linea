@@ -28,6 +28,7 @@ the plan; the user reviews the changes in a **draft**, edits by hand when needed
   `Superseded by ADR-XXXX`; never delete ADRs.
 - New domain terms go in the glossary *before* they appear in code.
 - Tick tasks in `plan.md` only when they meet the Definition of Done.
+- Review findings that are not fixed immediately go in `plan.md` § Open points, never only in a chat or a scratch file.
 - The wiki is written in English. Keep pages short; link instead of repeating.
 
 ## Page map

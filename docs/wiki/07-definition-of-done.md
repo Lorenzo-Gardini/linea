@@ -10,6 +10,8 @@ A task in [plan.md](plan.md) is done only when **all** of these hold:
 6. **Wiki** – Affected pages are updated; a decision that changes architecture, data format or domain rules has an ADR.
 7. **Data safety** – Changes touching storage keep writes atomic and stay compatible with existing files (or add a migration and bump `schema_version`).
 8. **Plan** – The task is ticked in [plan.md](plan.md), with a short note if scope changed.
+9. **Open points** – Every known issue left unfixed (deferred review finding, accepted limitation) is listed in
+   [plan.md](plan.md) § Open points.
 
 For frontend tasks, additionally: checked in the running app at desktop width in light and dark mode (if supported),
 keyboard-only path works, no console errors.

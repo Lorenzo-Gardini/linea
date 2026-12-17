@@ -72,3 +72,39 @@ Detailed implementation plans for each phase go in `docs/plans/` and link back h
 - SQL or NoSQL repository adapter
 - LLM tools
 - Desktop packaging
+
+## Open points (deferred from reviews)
+
+Findings that were judged minor and not fixed when found. Fix one by writing a failing test first, then tick it here with
+the commit. Remove nothing: ticked items are the record.
+
+**From phase 1 (domain)**
+
+- [ ] `new_project("   ")` raises a pydantic `ValidationError` instead of `DomainError(invalid_value)` (`domain/model.py`).
+- [ ] Frozen models keep mutable list fields (`nodes`, `depends_on`, `chat`): an outside caller can append and bypass the
+      invariants. Fix: `tuple[...]` fields.
+- [ ] `parse_operations` coerces loosely: deadline `0` → 1970-01-01, a datetime string accepted as a date, `"yes"` as `true`
+      for `completed`. Fix: strict date/bool types in operation models.
+- [x] Derived values could recurse forever on a project that skipped `check_invariants` — closed in phase 2: the loader
+      (`load_project`) always runs `check_invariants`.
+- [x] Naive datetimes accepted — closed in phase 2: `AwareDatetime` in the domain.
+
+**From phase 2 (storage and configuration)**
+
+- [ ] Project files and `index.json` are written with mode `600` (temp file default) instead of the umask default; may lock
+      out backup tools running as another user. Fix: keep the existing file's mode or use `0o666 & ~umask`.
+- [ ] `os.replace` turns a symlinked `settings.json` or project file into a regular file. Fix: resolve the path first.
+- [ ] A settings path that is a directory or unreadable raises a raw `OSError` traceback instead of exit code 2.
+      Fix: catch `OSError` in `JsonSettingsStore.read_file`.
+- [ ] Concurrent saves of the same project can lose an update (check-then-write without a lock) — scheduled as a phase 3 task.
+- [ ] A project file deleted between `glob` and `stat` (sync client, concurrent trash) crashes a listing.
+- [ ] `--api-key` without a resolved provider is silently ignored. Fix: warn on stderr.
+- [ ] Nits: `schema_version: true` or `0` is accepted as version 1; `mask_key` shows 6 of 10 characters of a 10-character key;
+      no directory `fsync` after `os.replace` (durability only, never a torn file).
+
+**Accepted limitations (decided, not bugs)**
+
+- The index fingerprint is `(mtime_ns, size)`: an edit by another program that keeps the size and lands within the
+  file system's mtime granularity shows a stale summary until the file changes again (ADR-0007 amendment).
+- A server restart loses unsaved drafts (ADR-0005).
+- API keys are stored in plain text in the settings file, protected by mode `600` (ADR-0006).

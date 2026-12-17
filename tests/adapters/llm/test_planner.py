@@ -167,3 +167,27 @@ def test_simple_unions_flag_reaches_bound_schema() -> None:
     _run(model, simple_unions=True)
     items = model.bound_tools[0]["function"]["parameters"]["properties"]["operations"]["items"]
     assert "anyOf" not in items
+
+
+def _broken(call_id: str) -> AIMessage:
+    return AIMessage(
+        content="",
+        invalid_tool_calls=[
+            {"name": "respond", "args": '{"message": "x", "oper', "id": call_id, "error": "bad"}
+        ],
+    )
+
+
+def test_malformed_tool_call_json_is_answered_and_retried() -> None:
+    model = ScriptedChatModel(responses=[_broken("c1"), respond_call("ok", [])])
+    assert _run(model).message == "ok"
+    feedback = model.received[1][-1]
+    assert isinstance(feedback, ToolMessage)
+    assert feedback.tool_call_id == "c1"
+    assert "respond" in str(feedback.content)
+
+
+def test_malformed_tool_calls_count_as_retries() -> None:
+    model = ScriptedChatModel(responses=[_broken(f"c{i}") for i in range(3)])
+    with pytest.raises(PlannerInvalid):
+        _run(model)

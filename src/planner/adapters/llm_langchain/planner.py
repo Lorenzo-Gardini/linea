@@ -110,6 +110,20 @@ class LangChainPlanner:
             reply = await self._call(bound, messages)
             messages.append(reply)
             calls = reply.tool_calls
+            if reply.invalid_tool_calls:  # unparsable arguments: every call id needs an answer
+                retries += 1
+                if retries > self._max_retries:
+                    raise PlannerInvalid(
+                        "The assistant's changes could not be applied: malformed JSON"
+                    )
+                for bad in reply.invalid_tool_calls:
+                    text = (
+                        f"Invalid arguments ({bad.get('error')}). Call respond again, valid JSON."
+                    )
+                    messages.append(ToolMessage(text, tool_call_id=bad.get("id") or ""))
+                for call in calls:
+                    messages.append(ToolMessage("Not run.", tool_call_id=call["id"]))
+                continue
             if not calls:
                 if reminded:
                     return PlannerReply(message=reply.text, operations=[])

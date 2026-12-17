@@ -44,6 +44,11 @@ Detailed implementation plans for each phase go in `docs/plans/` and link back h
 
 ## Phase 5 – Functional frontend (→ working prototype)
 
+Before writing the implementation plan and before each frontend task (HTML, CSS, client-side JS/TS), consult the
+`/modern-web-guidance` skill (`modern-web-guidance:modern-web-guidance`) for current platform patterns: dialogs and
+popovers, forms and validation, accessibility, view transitions (zoom into composites), dark mode, performance.
+Record any pattern it leads us to adopt in the phase 5 plan or an ADR.
+
 - [ ] Vite + React + TS skeleton, API client, i18n (en, it), build into `src/planner/static`
 - [ ] Onboarding and settings
 - [ ] Home grid

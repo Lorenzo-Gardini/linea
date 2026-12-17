@@ -11,7 +11,6 @@ from planner.application.ports import (
     DraftStore,
     LLMPlanner,
     PlannerInvalid,
-    ProjectNotFound,
     ProjectRepository,
 )
 from planner.application.projects import ProjectService
@@ -62,15 +61,15 @@ class ChatService:
         self._drafts.put(Draft(snapshot, draft.base_revision))
 
         def validate(operations: list[Operation]) -> None:
-            current = self._drafts.get(project_id)
-            apply_change_set(current.project if current else snapshot, operations, Origin.LLM)
+            apply_change_set(
+                self._projects.draft_or_saved(project_id).project, operations, Origin.LLM
+            )
 
         reply = await self._planner.respond(snapshot, history, message, validate)
 
-        # other requests may have run during the await (ADR-0010): apply on the draft as it is now
-        current = self._drafts.get(project_id)
-        if current is None:
-            raise ProjectNotFound(str(project_id))
+        # other requests may have run during the await (ADR-0010): apply on the draft as it is now,
+        # or on the saved version if a save consumed the draft meanwhile
+        current = self._projects.draft_or_saved(project_id)
         try:
             changed = apply_change_set(current.project, reply.operations, Origin.LLM)
         except DomainError as e:

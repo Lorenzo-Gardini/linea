@@ -153,3 +153,15 @@ def test_never_saved_draft_chat_writes_nothing(tmp_path, drafts, projects):
     result = send(chat(tmp_path, drafts, planner), pid)
     assert "n1" in result.view.nodes
     assert list(tmp_path.glob("*.json")) == []
+
+
+def test_save_during_thinking_keeps_the_reply(tmp_path, drafts, projects):
+    pid = saved_project(projects, add("n1"))
+    planner = StubPlanner(
+        PlannerReply(message="ok", operations=ops(add("n2"))),
+        during=lambda: projects.save(pid) and None,
+    )
+    result = send(chat(tmp_path, drafts, planner), pid, "more")
+    assert "n2" in result.view.nodes
+    assert [m.content for m in result.view.project.chat] == ["more", "ok"]
+    assert result.view.base_revision == 2

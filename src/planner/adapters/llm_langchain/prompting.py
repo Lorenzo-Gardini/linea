@@ -142,9 +142,11 @@ def _payload(project: Project, today: date) -> str:
 def build_messages(
     project: Project, history: Sequence[ChatMessage], user_message: str, today: date
 ) -> list[BaseMessage]:
+    window = list(history[-HISTORY_LIMIT:])
+    while window and window[0].role is not Role.USER:  # some providers reject a leading answer
+        window.pop(0)
     past: list[BaseMessage] = [
-        HumanMessage(m.content) if m.role is Role.USER else AIMessage(m.content)
-        for m in history[-HISTORY_LIMIT:]
+        HumanMessage(m.content) if m.role is Role.USER else AIMessage(m.content) for m in window
     ]
     return [
         SystemMessage(SYSTEM_PROMPT),

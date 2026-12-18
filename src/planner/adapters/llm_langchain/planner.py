@@ -104,10 +104,11 @@ class LangChainPlanner:
         extra = {"tool_choice": "any"} if self._force_tool else {}
         bound = self._model.bind_tools(schemas, **extra)
         messages = build_messages(project, history, user_message, self._today())
-        retries = tool_rounds = 0
+        retries = tool_rounds = attempt = 0
         reminded = False
         while True:
-            reply = await self._call(bound, messages)
+            attempt += 1
+            reply = await self._call(bound, messages, attempt)
             messages.append(reply)
             calls = reply.tool_calls
             if reply.invalid_tool_calls:  # unparsable arguments: every call id needs an answer
@@ -126,6 +127,8 @@ class LangChainPlanner:
                 continue
             if not calls:
                 if reminded:
+                    if not reply.text.strip():  # never an empty bubble in the chat
+                        raise PlannerError("the assistant gave an empty answer; try rephrasing")
                     return PlannerReply(message=reply.text, operations=[])
                 reminded = True
                 messages.append(HumanMessage(REMINDER))
@@ -159,7 +162,7 @@ class LangChainPlanner:
                 continue
             return PlannerReply(message=message, operations=operations)
 
-    async def _call(self, bound: Any, messages: list[BaseMessage]) -> AIMessage:
+    async def _call(self, bound: Any, messages: list[BaseMessage], attempt: int) -> AIMessage:
         started = time.monotonic()
         try:
             reply = await asyncio.wait_for(bound.ainvoke(messages), self._timeout)
@@ -170,8 +173,9 @@ class LangChainPlanner:
         except Exception as e:  # provider SDKs raise many types; all become a key-free PlannerError
             raise PlannerError(scrub(f"{type(e).__name__}: {e}", self._keys)) from None
         log.info(
-            "assistant call to %s took %.1fs",
+            "assistant call to %s, attempt %d, took %.1fs",
             type(self._model).__name__,
+            attempt,
             time.monotonic() - started,
         )
         log.debug("assistant reply: %r, tool calls: %r", reply.content, reply.tool_calls)  # N13

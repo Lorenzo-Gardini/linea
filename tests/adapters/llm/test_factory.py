@@ -95,3 +95,13 @@ def test_scripted_delay_is_awaited(tmp_path: Path) -> None:
     reply = asyncio.run(model.ainvoke([HumanMessage("x")]))
     assert time.monotonic() - started >= 0.2
     assert reply.tool_calls[0]["args"]["message"] == "late"
+
+
+def test_sync_invoke_keeps_delays_aligned(tmp_path: Path) -> None:
+    script = tmp_path / "s.json"
+    script.write_text(
+        json.dumps([{"message": "a"}, {"message": "b", "delay_seconds": 0.05}]), encoding="utf-8"
+    )
+    model = ScriptedChatModel.from_file(script)
+    model.invoke([HumanMessage("x")])  # sync path consumes entry 0 and its (zero) delay
+    assert model.delays == [0.05]

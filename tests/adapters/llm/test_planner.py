@@ -191,3 +191,21 @@ def test_malformed_tool_calls_count_as_retries() -> None:
     model = ScriptedChatModel(responses=[_broken(f"c{i}") for i in range(3)])
     with pytest.raises(PlannerInvalid):
         _run(model)
+
+
+def test_log_includes_attempt(caplog) -> None:
+    import logging
+
+    model = ScriptedChatModel(
+        responses=[respond_call("x", [BAD_DEP], "c1"), respond_call("ok", [ADD_N2], "c2")]
+    )
+    with caplog.at_level(logging.INFO, logger="planner"):
+        _run(model)
+    assert "attempt 1" in caplog.text
+    assert "attempt 2" in caplog.text
+
+
+def test_blank_text_after_the_reminder_is_an_error() -> None:
+    model = ScriptedChatModel(responses=[AIMessage(""), AIMessage("   ")])
+    with pytest.raises(PlannerError, match="empty"):
+        _run(model)

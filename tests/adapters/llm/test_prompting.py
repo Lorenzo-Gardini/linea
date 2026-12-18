@@ -82,9 +82,10 @@ def test_history_is_last_20_mapped_by_role() -> None:
     ]
     messages = build_messages(project(), history, "new", date(2026, 12, 17))
     middle = messages[2:-1]
-    assert [m.content for m in middle] == [f"m{i}" for i in range(5, 25)]
-    assert isinstance(middle[0], AIMessage)  # m5 was an assistant message
-    assert isinstance(middle[1], HumanMessage)
+    # the last 20 are m5..m24; m5 is an answer, so the window starts at the next question (m6)
+    assert [m.content for m in middle] == [f"m{i}" for i in range(6, 25)]
+    assert isinstance(middle[0], HumanMessage)
+    assert isinstance(middle[1], AIMessage)
 
 
 def test_system_prompt_rules() -> None:
@@ -120,3 +121,20 @@ def test_google_request_keeps_operation_schema() -> None:
     assert set(timing["properties"]["kind"]["enum"]) == {"none", "deadline", "cadence"}
     changes = item["properties"]["changes"]["properties"]
     assert {"done_when", "goal", "context", "timing"} <= changes.keys()
+
+
+def test_history_never_starts_with_assistant() -> None:
+    history = [
+        ChatMessage(
+            role=Role.USER
+            if i % 2
+            else Role.ASSISTANT,  # 21 messages: the window starts on an answer
+            content=f"m{i}",
+            created_at=T0 + timedelta(minutes=i),
+        )
+        for i in range(22)
+    ]
+    messages = build_messages(project(), history, "new", date(2026, 12, 17))
+    first = messages[2]
+    assert isinstance(first, HumanMessage)
+    assert first.content == "m3"

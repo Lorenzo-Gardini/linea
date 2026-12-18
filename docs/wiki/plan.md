@@ -130,9 +130,9 @@ the commit. Remove nothing: ticked items are the record.
       the `UpdateNode` branch. — closed in open-points (2026-12-18)
 - [x] `PLANNER_FAKE_LLM` reloads the script on every request, so a multi-turn end-to-end script restarts at its first
       entry — closed in phase 5: one scripted model per script path for the process.
-- [ ] The INFO log of an assistant call has model class and duration but not the attempt number promised by wiki 09.
-- [ ] If the model answers with empty plain text after the reminder, the chat shows a blank assistant message. Fix: a
-      fixed "no answer" text.
+- [x] The INFO log of an assistant call has model class and duration but not the attempt number promised by wiki 09. — closed in open-points (2026-12-18)
+- [x] If the model answers with empty plain text after the reminder, the chat shows a blank assistant message. Fix: a
+      fixed "no answer" text. — closed in open-points (2026-12-18)
 - [ ] The Google schema (unions of objects merged into one object, langchain-google-genai 4.6 drops `anyOf` branches) is
       verified offline only. Run `uv run pytest -m llm` with `GOOGLE_API_KEY` once.
 
@@ -185,8 +185,8 @@ the commit. Remove nothing: ticked items are the record.
 - A project whose file became unreadable cannot be saved, even forced (N5: never rewrite an unreadable file), so its open
   draft is stuck; it also cannot be trashed (422).
 - After a discard that keeps chat-only differences the view stays `dirty` (relevant once the chat exists, phase 4).
-- After 20-message trimming the history can start with an assistant turn; unknown whether every provider accepts it
-  (needs a live check).
+- ~~After 20-message trimming the history can start with an assistant turn~~ — fixed in open-points (2026-12-18):
+  the window always starts with a user message.
 - Two chat requests on the same project at once: both are answered, but a second change set that conflicts with the first
   (e.g. the same new id) fails with `llm_invalid` and its reply is lost.
 - Discarding a draft whose file was trashed elsewhere returns `{"abandoned": true}` although the project was once saved.

@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import time
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Self
@@ -67,7 +68,7 @@ class ScriptedChatModel(BaseChatModel):
         delay = self.delays.pop(0) if self.delays else 0.0
         if delay:
             await asyncio.sleep(delay)
-        return self._generate(messages, stop, None, **kwargs)
+        return self._reply(messages)
 
     def _generate(
         self,
@@ -76,6 +77,12 @@ class ScriptedChatModel(BaseChatModel):
         run_manager: CallbackManagerForLLMRun | None = None,
         **kwargs: Any,
     ) -> ChatResult:
+        delay = self.delays.pop(0) if self.delays else 0.0  # keep delays aligned with replies
+        if delay:
+            time.sleep(delay)
+        return self._reply(messages)
+
+    def _reply(self, messages: list[BaseMessage]) -> ChatResult:
         self.received.append(list(messages))
         reply = self.responses.pop(0) if self.responses else AIMessage("(no more scripted replies)")
         return ChatResult(generations=[ChatGeneration(message=reply)])

@@ -48,7 +48,8 @@ API key raises `LlmNotConfigured` (API `llm_not_configured`).
    - always answer by calling the `respond` tool.
 2. **Project payload** as JSON: `title, goal, context, next_node_seq, today`, and `nodes` (all fields incl. `completed`).
    Chat is not included in this payload.
-3. **History**: the last 20 chat messages (user and assistant text only).
+3. **History**: the last 20 chat messages (user and assistant text only); leading assistant messages of that window
+   are dropped, so it always starts with a user message.
 4. **The new user message.**
 
 ## The `respond` tool (final answer)
@@ -89,7 +90,8 @@ bind_tools([*registry.tools(), respond]) ──► model
 After the final failed retry the user sees "The assistant's changes could not be applied: <reason>" (`PlannerInvalid`,
 API `llm_invalid` 422) and the plan is unchanged. A provider failure or the 120 s timeout raises `PlannerError`
 (API `llm_error` 502); its message passes through `scrub`, which replaces every configured API key with its masked
-form. INFO logs record the model class, attempt and duration; content only at DEBUG (N13).
+form. INFO logs record the model class, attempt and duration; content only at DEBUG (N13). An empty plain-text
+answer after the reminder is a `PlannerError` (`llm_error`), never an empty chat message.
 
 `ChatService` stores the user message in the draft before calling the model, so it stays in the chat whatever
 happens next (except `llm_not_configured`: the request never reaches a model and nothing is stored). Other requests

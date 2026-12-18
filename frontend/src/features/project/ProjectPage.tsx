@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useProject } from '../../api/store';
+import type { Operation } from '../../api/types';
 import { useT } from '../../i18n/i18n';
+import { ChoiceDialog } from '../../ui/ChoiceDialog';
 import { errorText } from '../../ui/errors';
 import { Link } from '../../ui/Link';
 import { ProgressBar } from '../../ui/ProgressBar';
 import { Graph, type GraphActions } from './Graph';
+import { NodeCard } from './NodeCard';
 
 /** Zoom with a view transition when available, instantly under reduced motion (N9). */
 function withTransition(update: () => void, after: () => void) {
@@ -18,32 +21,92 @@ function withTransition(update: () => void, after: () => void) {
   void document.startViewTransition(() => flushSync(update)).finished.then(after);
 }
 
+type PendingDelete = { id: string; kind: 'composite' | 'completed' } | null;
+
 export function ProjectPage({ id }: { id: string }) {
   const t = useT();
-  const { view, error } = useProject(id);
+  const { view, error, store } = useProject(id);
   const [zoom, setZoom] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<PendingDelete>(null);
   const current = useRef<HTMLElement>(null);
+  const latest = useRef(view);
+  useEffect(() => {
+    latest.current = view;
+  }, [view]);
+
+  const apply = useCallback((operations: Operation[]) => store.apply(operations), [store]);
 
   const zoomTo = useCallback((target: string | null) => {
     withTransition(
       () => setZoom(target),
-      () => current.current?.focus(), // focus follows the level (MWG: route focus after the transition)
+      () => current.current?.focus(), // MWG: route focus to the new level after the transition
     );
   }, []);
-  const actions: GraphActions = useMemo(() => ({ onZoom: zoomTo, onOpen: () => {} }), [zoomTo]);
+
+  const addNode = useCallback(
+    async (parent: string | null) => {
+      const seq = latest.current?.project.next_node_seq;
+      if (seq === undefined) return;
+      const nodeId = `n${seq}`;
+      const node = { id: nodeId, parent_id: parent, title: t('node.new_title') };
+      if (await apply([{ op: 'add_node', node }])) setOpenId(nodeId);
+    },
+    [apply, t],
+  );
+
+  const deleteNode = useCallback(
+    (nodeId: string) => {
+      const v = latest.current;
+      const node = v?.project.nodes.find((n) => n.id === nodeId);
+      if (!v || !node) return;
+      if (v.nodes[nodeId]?.kind === 'composite') setPendingDelete({ id: nodeId, kind: 'composite' });
+      else if (node.completed) setPendingDelete({ id: nodeId, kind: 'completed' });
+      else void apply([{ op: 'delete_node', id: nodeId }]);
+    },
+    [apply],
+  );
+
+  const actions: GraphActions = useMemo(
+    () => ({
+      onZoom: zoomTo,
+      onOpen: setOpenId,
+      onToggle: (nodeId) => {
+        const node = latest.current?.project.nodes.find((n) => n.id === nodeId);
+        if (node) void apply([{ op: 'set_completed', id: nodeId, completed: !node.completed }]);
+      },
+      onConnect: (source, target) =>
+        void apply([{ op: 'add_dependency', id: target, depends_on: source }]),
+      onDeleteNode: deleteNode,
+      onDeleteEdges: (edges) =>
+        void apply(
+          edges.map((e) => ({ op: 'remove_dependency', id: e.target, depends_on: e.source })),
+        ),
+    }),
+    [zoomTo, apply, deleteNode],
+  );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && zoom !== null) zoomTo(null);
+      // a modal dialog handles its own Esc
+      if (e.key !== 'Escape' || document.querySelector('dialog:modal')) return;
+      if (openId !== null) setOpenId(null);
+      else if (zoom !== null) zoomTo(null);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [zoom, zoomTo]);
+  }, [zoom, openId, zoomTo]);
 
   if (!view) {
     return (
       <main className="page">
-        {error ? <p className="danger" role="alert">{errorText(t, error)}</p> : <p>{t('app.loading')}</p>}
+        {error ? (
+          <p className="danger" role="alert">
+            {errorText(t, error)}
+          </p>
+        ) : (
+          <p>{t('app.loading')}</p>
+        )}
         <Link to="/">← {t('app.home')}</Link>
       </main>
     );
@@ -52,6 +115,16 @@ export function ProjectPage({ id }: { id: string }) {
   const project = view.project;
   const composite = zoom ? project.nodes.find((n) => n.id === zoom) : undefined;
   const levelEmpty = !project.nodes.some((n) => n.parent_id === zoom);
+  const opened = openId ? project.nodes.find((n) => n.id === openId) : undefined;
+  const openedInfo = openId ? view.nodes[openId] : undefined;
+  const moveTargets = opened
+    ? [
+        ...(opened.parent_id !== null ? [{ parent: null, label: t('card.top_level') }] : []),
+        ...project.nodes
+          .filter((n) => n.parent_id === null && n.id !== opened.id && n.id !== opened.parent_id)
+          .map((n) => ({ parent: n.id, label: n.title })),
+      ]
+    : [];
 
   return (
     <div className="project-layout">
@@ -81,15 +154,68 @@ export function ProjectPage({ id }: { id: string }) {
             </li>
           )}
         </ol>
+        {!levelEmpty && (
+          <button type="button" onClick={() => void addNode(zoom)}>
+            + {t('graph.add')}
+          </button>
+        )}
       </nav>
-      {error && <p className="danger" role="alert">{errorText(t, error)}</p>}
+      {error && (
+        <div className="alert" role="alert">
+          <span>{errorText(t, error)}</span>
+          <button type="button" onClick={() => store.clearError()}>
+            {t('action.dismiss')}
+          </button>
+        </div>
+      )}
       <section className="canvas" aria-label={t('graph.canvas')}>
         {levelEmpty ? (
-          <p className="empty-level">{t('graph.empty')}</p>
+          <div className="empty-level">
+            <p>{t('graph.empty')}</p>
+            <button type="button" onClick={() => void addNode(zoom)}>
+              + {t('graph.add_first')}
+            </button>
+          </div>
         ) : (
           <Graph key={zoom ?? 'root'} view={view} parent={zoom} actions={actions} />
         )}
       </section>
+      {opened && openedInfo && (
+        <NodeCard
+          key={opened.id}
+          node={opened}
+          info={openedInfo}
+          targets={moveTargets}
+          apply={apply}
+          onClose={() => setOpenId(null)}
+          onZoom={() => {
+            setOpenId(null);
+            zoomTo(opened.id);
+          }}
+          onDelete={() => deleteNode(opened.id)}
+          onSplit={() => {
+            zoomTo(opened.id);
+            void addNode(opened.id);
+          }}
+        />
+      )}
+      <ChoiceDialog
+        open={pendingDelete !== null}
+        title={t(pendingDelete?.kind === 'completed' ? 'delete.completed_title' : 'delete.composite_title')}
+        choices={[
+          { value: 'cancel', label: t('action.cancel') },
+          { value: 'delete', label: t('action.delete'), danger: true },
+        ]}
+        onClose={(value) => {
+          if (value === 'delete' && pendingDelete) {
+            if (openId === pendingDelete.id) setOpenId(null);
+            void apply([{ op: 'delete_node', id: pendingDelete.id }]);
+          }
+          setPendingDelete(null);
+        }}
+      >
+        <p>{t(pendingDelete?.kind === 'completed' ? 'delete.completed_body' : 'delete.composite_body')}</p>
+      </ChoiceDialog>
     </div>
   );
 }

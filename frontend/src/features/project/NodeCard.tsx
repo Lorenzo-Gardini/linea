@@ -1,0 +1,231 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import type { Effort, NodeChanges, NodeView, Operation, PlanNode, Timing } from '../../api/types';
+import { useT } from '../../i18n/i18n';
+import { ProgressBar } from '../../ui/ProgressBar';
+
+/** Local editing state that follows the server value when it changes (React: adjust state on prop change). */
+function useSynced<T>(value: T): [T, (next: T) => void] {
+  const [state, setState] = useState(value);
+  const [previous, setPrevious] = useState(value);
+  if (value !== previous) {
+    setPrevious(value);
+    setState(value);
+  }
+  return [state, setState];
+}
+
+const EFFORTS: Effort[] = ['low', 'medium', 'high'];
+
+export function NodeCard(props: {
+  node: PlanNode;
+  info: NodeView;
+  targets: { parent: string | null; label: string }[];
+  apply: (operations: Operation[]) => Promise<boolean>;
+  onSplit: () => void;
+  onDelete: () => void;
+  onZoom: () => void;
+  onClose: () => void;
+}) {
+  const t = useT();
+  const id = useId();
+  const ref = useRef<HTMLDialogElement>(null);
+  const { node, info, targets, apply, onSplit, onDelete, onZoom, onClose } = props;
+  const activity = info.kind === 'activity';
+  const [title, setTitle] = useSynced(node.title);
+  const [description, setDescription] = useSynced(node.description);
+  const [doneWhen, setDoneWhen] = useSynced(node.done_when);
+  const [relevance, setRelevance] = useSynced(node.relevance);
+  const [timingKind, setTimingKind] = useSynced(node.timing.kind);
+  const [date, setDate] = useSynced(node.timing.kind === 'deadline' ? node.timing.date : '');
+  const [cadence, setCadence] = useSynced(node.timing.kind === 'cadence' ? node.timing.text : '');
+  const [effortValue, setEffort] = useSynced(node.effort);
+  const [completed, setCompleted] = useSynced(node.completed);
+  const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    // non-modal (MWG rule 2): the user keeps working on the graph while the card is open
+    if (!ref.current?.open) ref.current?.show();
+  }, []);
+
+  const update = (changes: NodeChanges) => apply([{ op: 'update_node', id: node.id, changes }]);
+  const commit = <K extends keyof NodeChanges>(field: K, value: NodeChanges[K]) => {
+    if (value !== node[field]) void update({ [field]: value });
+  };
+  const commitTiming = (timing: Timing | null) => {
+    if (timing && JSON.stringify(timing) !== JSON.stringify(node.timing)) void update({ timing });
+  };
+
+  return (
+    <dialog ref={ref} className="node-card" aria-labelledby={`${id}-heading`}>
+      <header className="node-card-header">
+        <h2 id={`${id}-heading`}>{t(activity ? 'card.activity' : 'card.composite')}</h2>
+        <button type="button" onClick={onClose}>
+          {t('action.close')}
+        </button>
+      </header>
+      <div className="field">
+        <label htmlFor={`${id}-title`}>{t('card.title')}</label>
+        <input
+          id={`${id}-title`}
+          required
+          autoFocus
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          onBlur={() => title.trim() && commit('title', title.trim())}
+        />
+      </div>
+      <div className="field">
+        <label htmlFor={`${id}-description`}>{t('card.description')}</label>
+        <textarea
+          id={`${id}-description`}
+          rows={3}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          onBlur={() => commit('description', description)}
+        />
+      </div>
+      <div className="field">
+        <label htmlFor={`${id}-done`}>{t('card.done_when')}</label>
+        <p id={`${id}-done-hint`} className="field-note">
+          {t('card.done_when_hint')}
+        </p>
+        <textarea
+          id={`${id}-done`}
+          rows={2}
+          value={doneWhen}
+          aria-describedby={`${id}-done-hint ${id}-done-warning`}
+          onChange={(e) => setDoneWhen(e.target.value)}
+          onBlur={() => commit('done_when', doneWhen)}
+        />
+        {activity && !node.done_when.trim() && (
+          <p id={`${id}-done-warning`} className="plan-node-warning">
+            <span aria-hidden="true">⚠ </span>
+            {t('node.not_verifiable')}
+          </p>
+        )}
+      </div>
+      <div className="field">
+        <label htmlFor={`${id}-relevance`}>{t('card.relevance')}</label>
+        <input
+          id={`${id}-relevance`}
+          value={relevance}
+          onChange={(e) => setRelevance(e.target.value)}
+          onBlur={() => commit('relevance', relevance)}
+        />
+      </div>
+      <fieldset className="effort-picker">
+        <legend>{t('effort.title')}</legend>
+        {EFFORTS.map((effort) => (
+          <label key={effort} className={`effort effort-${effort}`}>
+            <input
+              type="radio"
+              name={`${id}-effort`}
+              value={effort}
+              checked={effortValue === effort}
+              onChange={() => {
+                setEffort(effort);
+                void update({ effort }).then((ok) => ok || setEffort(node.effort));
+              }}
+            />
+            <span className="effort-dot" aria-hidden="true" />
+            {t(`effort.${effort}`)}
+          </label>
+        ))}
+      </fieldset>
+      <div className="field">
+        <label htmlFor={`${id}-timing`}>{t('card.timing')}</label>
+        <select
+          id={`${id}-timing`}
+          value={timingKind}
+          onChange={(e) => {
+            const kind = e.target.value as Timing['kind'];
+            setTimingKind(kind);
+            if (kind === 'none') commitTiming({ kind });
+          }}
+        >
+          <option value="none">{t('timing.none')}</option>
+          <option value="deadline">{t('timing.deadline')}</option>
+          <option value="cadence">{t('timing.cadence')}</option>
+        </select>
+        {timingKind === 'deadline' && (
+          <input
+            type="date"
+            aria-label={t('timing.deadline')}
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            onBlur={() => date && commitTiming({ kind: 'deadline', date })}
+          />
+        )}
+        {timingKind === 'cadence' && (
+          <input
+            aria-label={t('timing.cadence')}
+            placeholder={t('timing.cadence_placeholder')}
+            value={cadence}
+            onChange={(e) => setCadence(e.target.value)}
+            onBlur={() => cadence.trim() && commitTiming({ kind: 'cadence', text: cadence.trim() })}
+          />
+        )}
+      </div>
+      {activity ? (
+        <div className="field">
+          <label className="checkbox">
+            <input
+              type="checkbox"
+              checked={completed}
+              onChange={(e) => {
+                const value = e.target.checked;
+                setCompleted(value);
+                setNotice(value && info.status === 'waiting' ? t('card.waiting_notice') : '');
+                void apply([{ op: 'set_completed', id: node.id, completed: value }]).then(
+                  (ok) => ok || setCompleted(node.completed),
+                );
+              }}
+            />
+            {t('status.completed')}
+          </label>
+          <p role="status" className="field-note">
+            {notice}
+          </p>
+        </div>
+      ) : (
+        <div className="field">
+          <ProgressBar progress={info.progress} label={t('progress.label')} />
+          <button type="button" onClick={onZoom}>
+            {t('card.open_inner')}
+          </button>
+        </div>
+      )}
+      <div className="node-card-actions">
+        {activity && node.parent_id === null && (
+          <button type="button" onClick={onSplit}>
+            {t('card.split')}
+          </button>
+        )}
+        {activity && targets.length > 0 && (
+          <>
+            <button type="button" popoverTarget={`${id}-move`}>
+              {t('card.move')}
+            </button>
+            <div id={`${id}-move`} popover="auto" className="menu">
+              {targets.map((target) => (
+                <button
+                  key={target.parent ?? 'top'}
+                  type="button"
+                  onClick={(e) => {
+                    (e.currentTarget.parentElement as HTMLElement).hidePopover();
+                    void apply([{ op: 'move_node', id: node.id, parent_id: target.parent }]);
+                  }}
+                >
+                  {target.label}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        <button type="button" className="danger-button" onClick={onDelete}>
+          {t('action.delete')}
+        </button>
+      </div>
+    </dialog>
+  );
+}

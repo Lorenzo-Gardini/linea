@@ -20,6 +20,10 @@ import { StatusIcon } from '../../ui/StatusIcon';
 export interface GraphActions {
   onZoom: (id: string) => void;
   onOpen: (id: string) => void;
+  onToggle: (id: string) => void;
+  onConnect: (source: string, target: string) => void;
+  onDeleteNode: (id: string) => void;
+  onDeleteEdges: (edges: { source: string; target: string }[]) => void;
 }
 
 type PlanNodeData = { node: PlanNode; info: NodeView; actions: GraphActions };
@@ -106,8 +110,26 @@ export function Graph(props: { view: ProjectView; parent: string | null; actions
     setNodes(level.nodes);
     setEdges(level.edges);
   }, [level, setNodes, setEdges]);
+  const focusedNode = () => {
+    const element = document.activeElement?.closest<HTMLElement>('.react-flow__node');
+    const id = element?.dataset.id;
+    return id ? nodes.find((n) => n.id === id) : undefined;
+  };
+  // keyboard on a focused node (UI 11 § Keyboard): Enter opens, Space ticks, Delete removes
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const node = focusedNode();
+    if (!node || !(e.target as HTMLElement).classList.contains('react-flow__node')) return;
+    const composite = node.data.info.kind === 'composite';
+    if (e.key === 'Enter') actions[composite ? 'onZoom' : 'onOpen'](node.id);
+    else if (e.key === ' ' && !composite) actions.onToggle(node.id);
+    else if (e.key === 'Delete' || e.key === 'Backspace') actions.onDeleteNode(node.id);
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
   return (
     <ReactFlow
+      onKeyDownCapture={onKeyDown}
       nodes={nodes}
       edges={edges}
       nodeTypes={NODE_TYPES}
@@ -116,6 +138,15 @@ export function Graph(props: { view: ProjectView; parent: string | null; actions
       onNodeClick={(_, node) =>
         node.data.info.kind === 'composite' ? actions.onZoom(node.id) : actions.onOpen(node.id)
       }
+      onConnect={(c) => actions.onConnect(c.source, c.target)}
+      deleteKeyCode={['Delete', 'Backspace']}
+      onBeforeDelete={async ({ nodes: deleted, edges: removed }) => {
+        // every change goes through the server as a change set; React Flow deletes nothing itself
+        const first = deleted[0];
+        if (first) actions.onDeleteNode(first.id);
+        else actions.onDeleteEdges(removed.map((edge) => ({ source: edge.source, target: edge.target })));
+        return false;
+      }}
       nodesDraggable={false}
       fitView
       fitViewOptions={{ maxZoom: 1 }}

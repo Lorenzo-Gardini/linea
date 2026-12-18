@@ -6,6 +6,6 @@ type T = (key: string, params?: Record<string, string | number>) => string;
 export function errorText(t: T, error: unknown): string {
   if (!(error instanceof ApiError)) return t('error.unexpected');
   const key = `error.${error.code}`;
-  const text = t(key);
+  const text = t(key, { message: error.message });
   return text === key ? error.message : text;
 }

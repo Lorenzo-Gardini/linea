@@ -49,14 +49,14 @@ Before writing the implementation plan and before each frontend task (HTML, CSS,
 popovers, forms and validation, accessibility, view transitions (zoom into composites), dark mode, performance.
 Record any pattern it leads us to adopt in the phase 5 plan or an ADR.
 
-- [ ] Vite + React + TS skeleton, API client, i18n (en, it), build into `src/planner/static`
-- [ ] Onboarding and settings
-- [ ] Home grid
-- [ ] Project view: graph with layout function, zoom into composites, breadcrumb, header progress
-- [ ] Node card and manual graph editing
-- [ ] Draft UX: markers, unsaved indicator, save/discard, conflict dialog, leave confirmation
-- [ ] Chat panel
-- [ ] Playwright end-to-end flows
+- [x] Vite + React + TS skeleton, API client, i18n (en, it), build into `src/planner/static`
+- [x] Onboarding and settings
+- [x] Home grid
+- [x] Project view: graph with layout function, zoom into composites, breadcrumb, header progress
+- [x] Node card and manual graph editing
+- [x] Draft UX: markers, unsaved indicator, save/discard, conflict dialog, leave confirmation
+- [x] Chat panel
+- [x] Playwright end-to-end flows
 
 ## Phase 6 – Visual design
 
@@ -118,16 +118,16 @@ the commit. Remove nothing: ticked items are the record.
 - [ ] An invalid `PLANNER_LOG_LEVEL` reaches uvicorn and crashes with a traceback (argparse does not check defaults
       against `choices`). Fix: validate it and exit 2.
 - [ ] The browser timer fires even if uvicorn fails to bind the port, opening whatever already listens there.
-- [ ] `PUT /settings` writes any field it receives, including values whose current source is CLI or env, against UC14
-      ("CLI values are not persisted"). Phase 5: the settings form must send only fields the user changed (or the server
-      must ignore fields whose source is cli/env).
+- [x] `PUT /settings` writes any field it receives, including values whose current source is CLI or env, against UC14
+      ("CLI values are not persisted") — closed in phase 5 on the UI side: the form sends only changed fields and
+      disables cli/env ones. The server itself still accepts them.
 
 **From phase 4 (LLM)**
 
 - [ ] An LLM `update_node` can set `done_when` to `""` (only `add_node` is checked for origin `llm`). Fix: same check in
       the `UpdateNode` branch.
-- [ ] `PLANNER_FAKE_LLM` reloads the script on every request, so a multi-turn end-to-end script restarts at its first
-      entry. Phase 5 e2e: cache the scripted model per app.
+- [x] `PLANNER_FAKE_LLM` reloads the script on every request, so a multi-turn end-to-end script restarts at its first
+      entry — closed in phase 5: one scripted model per script path for the process.
 - [ ] The INFO log of an assistant call has model class and duration but not the attempt number promised by wiki 09.
 - [ ] If the model answers with empty plain text after the reminder, the chat shows a blank assistant message. Fix: a
       fixed "no answer" text.

@@ -16,7 +16,9 @@ export default defineConfig({
     // onboarding needs a server with no projects folder; everything else shares one with a folder
     { name: 'fresh', testMatch: /onboarding\.spec\.ts/, use: { baseURL: 'http://127.0.0.1:8801' } },
     // chat specs consume one scripted LLM conversation in order, on their own server
-    { name: 'chat', testMatch: /(chat|flows)\.spec\.ts/, use: { baseURL: 'http://127.0.0.1:8803' } },
+    { name: 'chat', testMatch: /chat\.spec\.ts/, use: { baseURL: 'http://127.0.0.1:8803' } },
+    // the wiki 08 flows start from onboarding: a fresh server with its own script
+    { name: 'flows', testMatch: /flows\.spec\.ts/, use: { baseURL: 'http://127.0.0.1:8804' } },
     {
       name: 'ready',
       testIgnore: /(onboarding|chat|flows)\.spec\.ts/,
@@ -27,5 +29,6 @@ export default defineConfig({
     server(8801, 'fresh'),
     server(8802, 'ready'),
     server(8803, 'ready', 'e2e/llm-chat.json'),
+    server(8804, 'fresh', 'e2e/llm-flows.json'),
   ],
 });

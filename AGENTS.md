@@ -31,7 +31,9 @@ uv run pytest                  # backend tests (real LLM smoke tests: uv run pyt
 uv run ruff check && uv run ruff format --check && uv run mypy src
 cd frontend && npm run dev     # frontend dev server (proxies /api)
 cd frontend && npm test && npm run lint && npm run typecheck
-cd frontend && npm run build   # outputs to src/planner/static
+cd frontend && npm run e2e     # Playwright against real servers with a scripted LLM (builds first)
+cd frontend && npm run build   # outputs to src/planner/static (committed: users need no Node.js)
 ```
 
-(Commands become valid as phases 1–5 of `docs/wiki/plan.md` are completed.)
+**Browser support** (N11): latest Chrome, Firefox and Safari. Baseline "newly available" web features are fine when all
+three ship them; no polyfills. Check current patterns with the `modern-web-guidance` skill before frontend work.

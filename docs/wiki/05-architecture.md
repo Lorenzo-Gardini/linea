@@ -117,7 +117,9 @@ A future LLM tool is a new `PlannerTool` registered in the `ToolRegistry` ([09](
 Bodies: `POST /projects {"title"}` (the UI sends the translated "New project"; returns 201 and the view);
 `POST /projects/{id}/changes {"operations": [...]}`; `POST /projects/{id}/save {"force": false}` (body optional);
 `POST /settings/validate-folder {"path", "create": false}` → `{path, exists, writable, created}`;
-`POST /projects/{id}/chat {"message"}` (non-empty) → `{view, reply, summary: {added, modified, deleted}}`, the summary
+`POST /projects/{id}/chat {"message"}` (non-empty) → `{view, reply, summary: {added, modified, deleted}}`; if the client
+closes the request while the model is thinking (the UI's Cancel), the server stops waiting, applies nothing, keeps the user
+message and answers 499; the summary
 counting this change set only; `POST /settings/test-llm` (no body) → always 200, `{"ok": true, "reply"}` (first 200
 characters) or `{"ok": false, "error"}` (key-free);
 `PUT /settings` takes only the fields to change (`projects_dir`, `language`, `provider`, `model`, `base_url`,

@@ -68,3 +68,30 @@ central row; other nodes alternate above and below, close to their predecessors.
 
 Tab through nodes in layout order; Enter opens (card or zoom); Space toggles completion of a focused activity;
 Delete removes the selection (with confirmations as in UC8); Esc closes card / zooms out; Cmd/Ctrl+S saves.
+
+## Implementation notes (phase 5)
+
+- **Header**: the project title is an inline text field; "Goal and context" opens a side panel to edit both by hand
+  (UC3 AC7). "Unsaved changes" appears whenever the draft differs from the saved version; Save and Discard are disabled
+  otherwise.
+- **Leaving with unsaved changes** (UC10 AC2) offers *Stay*, *Leave* and *Save and leave*. *Leave* keeps the server-side
+  draft (it lasts until Planner stops), except for a never-saved project, which is abandoned. Closing the tab triggers the
+  browser's own prompt (`beforeunload`).
+- **Composites**: clicking one zooms in; its "Details" button opens its card. Keyboard: Tab focuses nodes in layout
+  order; on a focused node Enter opens (card or zoom), Space ticks an activity, Delete/Backspace deletes (with the UC8
+  confirmations); Esc closes the card, then zooms out. A selected arrow is removed with Delete/Backspace.
+- **Markers** need a saved version: a never-saved project shows none.
+- **Chat panel**: Enter sends, Shift+Enter adds a line; Cancel aborts the request (the message stays, nothing is
+  applied); an empty new project opens with the message box focused (UC3 AC1).
+
+### Web platform patterns (Modern Web Guidance, consulted 2026-12-17)
+
+- Confirmations, the conflict question and the leave question: native modal `<dialog>` via `showModal()`, titled by its
+  `<h1>`, safe choice first and focused, `<form method="dialog">` buttons; no ARIA dialog roles or focus traps.
+- Node card and "Goal and context": non-modal `<dialog>` opened with `show()`, with a visible Close button.
+- Menus ("⋯" on a home card, "Move to…"): `popover` elements toggled by `popovertarget`, placed with CSS anchor
+  positioning.
+- Forms: native constraint validation, `:user-invalid` styling, hints above inputs linked with `aria-describedby`.
+- Zoom: `document.startViewTransition` (instant under `prefers-reduced-motion`); focus then moves to the breadcrumb's
+  current level.
+- Theme: `color-scheme: light dark` with `light-dark()` tokens; native `<progress>` coloured with `accent-color`.

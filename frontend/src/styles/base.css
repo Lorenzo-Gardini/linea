@@ -30,3 +30,19 @@ input:user-invalid, textarea:user-invalid { border-color: var(--danger); }
 .actions { display: flex; gap: var(--space); justify-content: flex-end; }
 fieldset { border: 1px solid var(--border); border-radius: var(--radius); margin-block: calc(var(--space) * 2); }
 input, select, textarea { padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); }
+
+.card-grid { list-style: none; padding: 0; display: grid; gap: calc(var(--space) * 2);
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: calc(var(--space) * 2); display: grid; gap: var(--space); align-content: start; }
+.card-title { font-size: 1.05rem; margin: 0; padding-right: 2rem; }
+.card-goal { margin: 0; color: var(--muted); }
+.new-card button { width: 100%; min-height: 8rem; font-size: 1.05rem; }
+.card-menu-button { position: absolute; top: var(--space); right: var(--space); }
+.menu { position-area: bottom span-left; margin: 4px 0 0; padding: 4px; border: 1px solid var(--border);
+  border-radius: var(--radius); background: var(--surface); color: var(--text); }
+.menu button { display: block; width: 100%; text-align: start; }
+.progress { display: flex; align-items: center; gap: var(--space); }
+.progress progress { flex: 1; }
+.danger-button { color: var(--danger); }
+.dialog-title { font-size: 1.15rem; margin-top: 0; }

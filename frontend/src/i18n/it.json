@@ -42,5 +42,15 @@
   "settings.saved": "Impostazioni salvate.",
   "settings.folder_hint": "Cambiare cartella non sposta nessun file.",
   "settings.file": "File delle impostazioni: {path}",
-  "home.title": "Progetti"
+  "home.title": "Progetti",
+  "progress.summary": "{done}/{total} · {percent} %",
+  "progress.label": "Avanzamento",
+  "action.delete": "Elimina",
+  "home.new_project": "Nuovo progetto",
+  "home.delete_title": "Eliminare questo progetto?",
+  "home.delete_body": "“{title}” verrà spostato nella cartella .trash dentro la cartella dei progetti.",
+  "home.ready_count": "{count} pronte",
+  "home.unreadable": "Il file di questo progetto non si può leggere: {error}",
+  "home.actions_for": "Azioni per {title}",
+  "project.default_title": "Nuovo progetto"
 }

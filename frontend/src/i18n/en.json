@@ -42,5 +42,15 @@
   "settings.saved": "Settings saved.",
   "settings.folder_hint": "Changing the folder does not move any file.",
   "settings.file": "Settings file: {path}",
-  "home.title": "Projects"
+  "home.title": "Projects",
+  "progress.summary": "{done}/{total} · {percent} %",
+  "progress.label": "Progress",
+  "action.delete": "Delete",
+  "home.new_project": "New project",
+  "home.delete_title": "Delete this project?",
+  "home.delete_body": "“{title}” will be moved to the .trash folder inside the projects folder.",
+  "home.ready_count": "{count} ready",
+  "home.unreadable": "This project file cannot be read: {error}",
+  "home.actions_for": "Actions for {title}",
+  "project.default_title": "New project"
 }

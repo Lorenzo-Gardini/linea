@@ -1,6 +1,6 @@
 {
   "__test.only_en": "",
-  "app.name": "Planner",
+  "app.name": "Linea",
   "app.loading": "Caricamento…",
   "app.not_found": "Pagina non trovata.",
   "app.home": "Home",
@@ -12,10 +12,10 @@
   "folder.label": "Cartella dei progetti",
   "folder.missing": "Questa cartella non esiste ancora.",
   "folder.create": "Crea cartella",
-  "folder.not_writable": "Planner non può scrivere in questa cartella.",
+  "folder.not_writable": "Linea non può scrivere in questa cartella.",
   "folder.invalid": "Questo non è un percorso valido.",
   "folder.ready": "Cartella pronta.",
-  "onboarding.title": "Benvenuto in Planner",
+  "onboarding.title": "Benvenuto in Linea",
   "onboarding.folder_intro": "Scegli dove salvare i progetti. Ogni progetto è un file JSON in questa cartella.",
   "onboarding.continue": "Continua",
   "onboarding.llm_title": "Collega un assistente",
@@ -120,7 +120,7 @@
   "draft.reload": "Ricarica dal disco",
   "draft.overwrite": "Sovrascrivi",
   "draft.leave_title": "Uscire con modifiche non salvate?",
-  "draft.leave_body": "Le modifiche non salvate restano disponibili finché Planner è in esecuzione, ma non sono ancora nel file.",
+  "draft.leave_body": "Le modifiche non salvate restano disponibili finché Linea è in esecuzione, ma non sono ancora nel file.",
   "draft.leave_new_body": "Questo progetto non è mai stato salvato: uscendo lo abbandoni.",
   "draft.stay": "Resta",
   "draft.leave": "Esci",
@@ -152,7 +152,8 @@
   "error.no_projects_dir": "Prima scegli una cartella dei progetti nelle Impostazioni.",
   "error.forbidden": "Questa richiesta è stata rifiutata.",
   "error.settings_error": "Il file delle impostazioni non si può usare: {message}",
-  "error.network": "Planner non è raggiungibile. È ancora in esecuzione?",
+  "error.network": "Linea non è raggiungibile. È ancora in esecuzione?",
   "card.depends_on": "Dipende da…",
-  "card.depends_on_legend": "“{title}” dipende da"
+  "card.depends_on_legend": "“{title}” dipende da",
+  "chat.empty": "Descrivi il tuo obiettivo con parole tue. L'assistente chiede ciò che gli serve, poi propone un piano che puoi modificare."
 }

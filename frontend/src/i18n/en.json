@@ -1,6 +1,6 @@
 {
   "__test.only_en": "only in English",
-  "app.name": "Planner",
+  "app.name": "Linea",
   "app.loading": "Loading…",
   "app.not_found": "Page not found.",
   "app.home": "Home",
@@ -12,10 +12,10 @@
   "folder.label": "Projects folder",
   "folder.missing": "This folder does not exist yet.",
   "folder.create": "Create folder",
-  "folder.not_writable": "Planner cannot write to this folder.",
+  "folder.not_writable": "Linea cannot write to this folder.",
   "folder.invalid": "This is not a valid folder path.",
   "folder.ready": "Folder ready.",
-  "onboarding.title": "Welcome to Planner",
+  "onboarding.title": "Welcome to Linea",
   "onboarding.folder_intro": "Choose where your projects are saved. Each project is one JSON file in this folder.",
   "onboarding.continue": "Continue",
   "onboarding.llm_title": "Connect an assistant",
@@ -120,7 +120,7 @@
   "draft.reload": "Reload from disk",
   "draft.overwrite": "Overwrite",
   "draft.leave_title": "Leave with unsaved changes?",
-  "draft.leave_body": "Unsaved changes stay available until Planner stops, but they are not in the file yet.",
+  "draft.leave_body": "Unsaved changes stay available until Linea stops, but they are not in the file yet.",
   "draft.leave_new_body": "This project was never saved: leaving abandons it.",
   "draft.stay": "Stay",
   "draft.leave": "Leave",
@@ -152,7 +152,8 @@
   "error.no_projects_dir": "Choose a projects folder in Settings first.",
   "error.forbidden": "This request was refused.",
   "error.settings_error": "The settings file cannot be used: {message}",
-  "error.network": "Planner is not reachable. Is it still running?",
+  "error.network": "Linea is not reachable. Is it still running?",
   "card.depends_on": "Depends on…",
-  "card.depends_on_legend": "“{title}” depends on"
+  "card.depends_on_legend": "“{title}” depends on",
+  "chat.empty": "Describe your goal in your own words. The assistant asks what it needs to know, then proposes a plan you can edit."
 }

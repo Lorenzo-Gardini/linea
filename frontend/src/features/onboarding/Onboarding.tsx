@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { useT } from '../../i18n/i18n';
 import { navigate } from '../../router';
 import { useSettings } from '../../settings';
+import { AppHeader } from '../../ui/AppHeader';
 import { errorText } from '../../ui/errors';
 import { FolderStatusLine } from '../settings/FolderStatusLine';
 import { LlmFields, llmForm, llmPatch } from '../settings/LlmFields';
@@ -41,7 +42,9 @@ export function Onboarding() {
 
   if (step === 'folder') {
     return (
-      <main className="page narrow">
+      <main className="screen">
+        <AppHeader />
+        <div className="narrow onboarding">
         <h1>{t('onboarding.title')}</h1>
         <p>{t('onboarding.folder_intro')}</p>
         <form onSubmit={submitFolder}>
@@ -65,14 +68,19 @@ export function Onboarding() {
             />
           </div>
           {error && <p className="danger">{error}</p>}
-          <button type="submit">{t('onboarding.continue')}</button>
+          <button type="submit" className="primary">
+            {t('onboarding.continue')}
+          </button>
         </form>
+        </div>
       </main>
     );
   }
 
   return (
-    <main className="page narrow">
+    <main className="screen">
+      <AppHeader />
+      <div className="narrow onboarding">
       <h1>{t('onboarding.llm_title')}</h1>
       <p>{t('onboarding.llm_intro')}</p>
       <form onSubmit={submitLlm}>
@@ -82,9 +90,12 @@ export function Onboarding() {
           <button type="button" onClick={() => void navigate('/', { replace: true })}>
             {t('onboarding.skip')}
           </button>
-          <button type="submit">{t('action.save')}</button>
+          <button type="submit" className="primary">
+            {t('action.save')}
+          </button>
         </div>
       </form>
+      </div>
     </main>
   );
 }

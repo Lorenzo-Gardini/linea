@@ -1,6 +1,5 @@
 import {
   Handle,
-  MarkerType,
   Position,
   ReactFlow,
   useEdgesState,
@@ -10,11 +9,13 @@ import {
   type NodeProps,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
+import { Check, ChevronRight, PanelRight, TriangleAlert } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import type { NodeView, PlanNode, ProjectView } from '../../api/types';
 import { useT } from '../../i18n/i18n';
 import { COLUMN_WIDTH, ROW_HEIGHT, layoutLevel } from '../../layout/layout';
 import { EffortBadge } from '../../ui/EffortBadge';
+import { ProgressBar } from '../../ui/ProgressBar';
 import { StatusIcon } from '../../ui/StatusIcon';
 
 export interface GraphActions {
@@ -26,7 +27,7 @@ export interface GraphActions {
   onDeleteEdges: (edges: { source: string; target: string }[]) => void;
 }
 
-type PlanNodeData = { node: PlanNode; info: NodeView; actions: GraphActions };
+type PlanNodeData = { node: PlanNode; info: NodeView; actions: GraphActions; inner: boolean };
 type GhostData = { node: PlanNode };
 type FlowNode = Node<PlanNodeData, 'plan'> | Node<GhostData, 'ghost'>;
 
@@ -37,29 +38,33 @@ function Marker({ marker }: { marker: NodeView['marker'] }) {
 
 function PlanNodeBox({ data }: NodeProps<Node<PlanNodeData, 'plan'>>) {
   const t = useT();
-  const { node, info, actions } = data;
+  const { node, info, actions, inner } = data;
   const composite = info.kind === 'composite';
   const classes = [
     'plan-node',
     `is-${info.status}`,
     composite ? 'is-composite' : 'is-activity',
     info.marker ? `has-marker marker-${info.marker}` : '',
+    inner ? 'on-inner' : 'on-top',
   ];
   return (
     <div className={classes.join(' ')}>
       <Handle type="target" position={Position.Left} />
-      <div className="plan-node-title">{node.title}</div>
-      <Marker marker={info.marker} />
+      {/* the station on the line: hollow when waiting, signal yellow when ready, filled when done */}
+      <span className={`station ${composite ? 'is-interchange' : ''}`} aria-hidden="true">
+        {info.status === 'completed' && <Check size={12} strokeWidth={3.5} />}
+      </span>
+      <div className="plan-node-head">
+        <div className="plan-node-title">{node.title}</div>
+        <Marker marker={info.marker} />
+      </div>
       {composite ? (
         <>
-          <span className="plan-node-progress">
-            {info.status === 'completed' && <span aria-hidden="true">✓ </span>}
-            {t('progress.summary', { ...info.progress })}
-          </span>
+          <ProgressBar progress={info.progress} label={t('progress.label')} tone="inner" />
           <span className="plan-node-buttons">
             <button
               type="button"
-              className="nodrag"
+              className="nodrag small"
               aria-label={t('graph.open', { title: node.title })}
               onClick={(e) => {
                 e.stopPropagation();
@@ -67,16 +72,18 @@ function PlanNodeBox({ data }: NodeProps<Node<PlanNodeData, 'plan'>>) {
               }}
             >
               {t('graph.zoom_in')}
+              <ChevronRight size={14} aria-hidden="true" />
             </button>
             <button
               type="button"
-              className="nodrag"
+              className="nodrag small quiet"
               aria-label={t('graph.details_of', { title: node.title })}
               onClick={(e) => {
                 e.stopPropagation();
                 actions.onOpen(node.id);
               }}
             >
+              <PanelRight size={14} aria-hidden="true" />
               {t('graph.details')}
             </button>
           </span>
@@ -89,7 +96,7 @@ function PlanNodeBox({ data }: NodeProps<Node<PlanNodeData, 'plan'>>) {
           </span>
           {!node.done_when.trim() && (
             <span className="plan-node-warning">
-              <span aria-hidden="true">⚠ </span>
+              <TriangleAlert size={13} aria-hidden="true" />
               {t('node.not_verifiable')}
             </span>
           )}
@@ -126,7 +133,7 @@ function buildLevel(view: ProjectView, parent: string | null, actions: GraphActi
         id: n.id,
         type: 'plan',
         position: at(n.id),
-        data: { node: n, info: view.nodes[n.id] as NodeView, actions },
+        data: { node: n, info: view.nodes[n.id] as NodeView, actions, inner: parent !== null },
       }),
     ),
     ...ghosts.map(
@@ -143,12 +150,16 @@ function buildLevel(view: ProjectView, parent: string | null, actions: GraphActi
   ]
     // DOM order = tab order: by column, then row (UI 11 § Keyboard)
     .sort((a, b) => a.position.x - b.position.x || a.position.y - b.position.y);
+  // the main chain is drawn as the thick line; branches are thinner (ADR-0009, DESIGN.md)
+  const onMain = (id: string) => cells.get(id)?.row === 0;
   const edges: Edge[] = level.flatMap((n) =>
     n.depends_on.map((dep) => ({
       id: `${dep}->${n.id}`,
       source: dep,
       target: n.id,
-      markerEnd: { type: MarkerType.ArrowClosed },
+      type: 'smoothstep',
+      pathOptions: { borderRadius: 18 },
+      className: onMain(dep) && onMain(n.id) ? 'is-main' : 'is-branch',
     })),
   );
   return { nodes, edges };
@@ -180,6 +191,7 @@ export function Graph(props: { view: ProjectView; parent: string | null; actions
 
   return (
     <ReactFlow
+      className={parent === null ? 'level-top' : 'level-inner'}
       onKeyDownCapture={onKeyDown}
       nodes={nodes}
       edges={edges}

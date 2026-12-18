@@ -6,7 +6,7 @@ import { join } from 'node:path';
 test('first launch asks for the projects folder and offers to create it', async ({ page }) => {
   const folder = join(mkdtempSync(join(tmpdir(), 'planner-onb-')), 'My plans');
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Welcome to Planner' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome to Linea' })).toBeVisible();
   const field = page.getByLabel('Projects folder');
   await expect(field).toHaveValue('~/Documents/Planner');
   await field.fill(folder);

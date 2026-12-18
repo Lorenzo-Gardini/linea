@@ -79,11 +79,11 @@ test('leaving with unsaved changes asks first', async ({ page, request }) => {
   const id = await savedProject(request, title, [{ op: 'add_node', node: { id: 'n1', title: 'A' } }]);
   await page.goto(`/projects/${id}`);
   await addActivity(page);
-  await page.getByRole('link', { name: '← Home' }).click();
+  await page.getByRole('link', { name: 'Home' }).click();
   const dialog = page.getByRole('dialog', { name: 'Leave with unsaved changes?' });
   await dialog.getByRole('button', { name: 'Stay' }).click();
   await expect(page).toHaveURL(new RegExp(id));
-  await page.getByRole('link', { name: '← Home' }).click();
+  await page.getByRole('link', { name: 'Home' }).click();
   await dialog.getByRole('button', { name: 'Save and leave' }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('listitem').filter({ hasText: title })).toContainText('0/2');

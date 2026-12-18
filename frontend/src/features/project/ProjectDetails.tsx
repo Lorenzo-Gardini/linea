@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { useEffect, useId, useRef } from 'react';
 import type { Operation, Project } from '../../api/types';
 import { useT } from '../../i18n/i18n';
@@ -25,7 +26,8 @@ export function ProjectDetails(props: {
     <dialog ref={ref} className="node-card" aria-labelledby={`${id}-heading`}>
       <header className="node-card-header">
         <h2 id={`${id}-heading`}>{t('project.details')}</h2>
-        <button type="button" onClick={onClose}>
+        <button type="button" className="quiet" onClick={onClose}>
+          <X size={16} aria-hidden="true" />
           {t('action.close')}
         </button>
       </header>

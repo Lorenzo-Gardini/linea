@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Planner: a local web app that turns a personal goal into a two-level DAG of SMART activities, edited through an LLM chat
+Linea (technical name `planner`): a local web app that turns a personal goal into a two-level DAG of SMART activities, edited through an LLM chat
 and by hand, saved as JSON. Python 3.14 + FastAPI backend, React + TypeScript + React Flow frontend.
 
 ## Start here: the wiki

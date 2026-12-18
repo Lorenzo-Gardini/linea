@@ -45,7 +45,7 @@ function Localized() {
 
 export function App() {
   return (
-    <SettingsProvider fallback={<p className="loading">Planner…</p>}>
+    <SettingsProvider fallback={<p className="loading">Linea…</p>}>
       <Localized />
     </SettingsProvider>
   );

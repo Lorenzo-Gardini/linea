@@ -1,7 +1,8 @@
 # 11 – User interface
 
-Functional description. The visual direction (palette, type, motion) is decided in phase 6 with the `/impeccable` and
-`/design-taste-frontend` skills and recorded in `DESIGN.md`; this page will link to it.
+Functional description. The visual direction (the "Transit Line Diagram" world: palette, type, the line and station
+signature, motion) was chosen in phase 6 and is recorded in [`DESIGN.md`](../../DESIGN.md); product context in
+[`PRODUCT.md`](../../PRODUCT.md). The app's display name is **Linea**; technical names stay `planner`.
 
 ## Screens
 

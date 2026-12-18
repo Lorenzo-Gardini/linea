@@ -6,7 +6,7 @@ export interface Cell {
   row: number;
 }
 
-export const COLUMN_WIDTH = 280;
+export const COLUMN_WIDTH = 320; // room for the line between stations
 export const ROW_HEIGHT = 150;
 
 const num = (id: string) => Number(id.slice(1));

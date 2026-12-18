@@ -75,17 +75,21 @@ export function ChatPanel({ view, store }: { view: ProjectView; store: ProjectSt
 
   return (
     <aside className={`chat ${open ? '' : 'is-collapsed'}`} aria-label={t('chat.title')}>
-      <button
-        type="button"
-        className="chat-toggle"
-        aria-expanded={open}
-        aria-controls={`${id}-body`}
-        onClick={() => setOpen(!open)}
-      >
-        {open ? t('chat.hide') : t('chat.show')}
-      </button>
+      <div className="chat-head">
+        {open && <h2>{t('chat.title')}</h2>}
+        <button
+          type="button"
+          className="quiet small"
+          aria-expanded={open}
+          aria-controls={`${id}-body`}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? t('chat.hide') : t('chat.show')}
+        </button>
+      </div>
       <div id={`${id}-body`} className="chat-body" hidden={!open}>
         <ol className="chat-messages" aria-live="polite">
+          {messages.length === 0 && pending === null && <li className="chat-empty">{t('chat.empty')}</li>}
           {messages.map((m, i) => (
             <li key={`${i}-${m.created_at}`} className={`chat-message from-${m.role}`}>
               <span className="visually-hidden">{t(`chat.role_${m.role}`)}: </span>
@@ -123,7 +127,7 @@ export function ChatPanel({ view, store }: { view: ProjectView; store: ProjectSt
             onChange={(e) => setText(e.target.value)}
             onKeyDown={onKeyDown}
           />
-          <button type="submit" disabled={pending !== null || !text.trim()}>
+          <button type="submit" className="primary" disabled={pending !== null || !text.trim()}>
             {t('chat.send')}
           </button>
         </form>

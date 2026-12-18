@@ -1,20 +1,57 @@
-/* Functional tokens; the visual direction comes in phase 6 (DESIGN.md). */
+/* Linea: Transit Line Diagram world (DESIGN.md). Signage white by day, night-network by night. */
+@import '@fontsource-variable/overpass';
+
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#fafaf9, #161616);
-  --surface: light-dark(#ffffff, #202020);
-  --text: light-dark(#1c1c1c, #ececec);
-  --muted: light-dark(#5c5c5c, #a8a8a8);
-  --border: light-dark(#d6d6d3, #3a3a3a);
-  --accent: light-dark(#2457c5, #7aa2f7);
-  --done: light-dark(#1f7a3d, #5fcf86);
-  --warn: light-dark(#9a5b00, #f0b45a);
+
+  /* ground and ink */
+  --bg: light-dark(#f4f5f6, #0d1215);
+  --surface: light-dark(#ffffff, #161e23);
+  --surface-2: light-dark(#eceef0, #1e282e);
+  --text: light-dark(#14171a, #eef1f3);
+  --muted: light-dark(#545c63, #a3afb7);
+  --border: light-dark(#c9ced2, #34424b);
+  --border-strong: light-dark(#14171a, #c9d2d8);
+
+  /* the shell: a signage band */
+  --shell: light-dark(#14171a, #070a0c);
+  --shell-text: #ffffff;
+  --shell-muted: #b9c1c7;
+
+  /* lines: one saturated colour per level */
+  --line-top: light-dark(#d81e14, #ff5a4f);
+  --line-inner: light-dark(#0062ad, #4da3ff);
+
+  /* states */
+  --here: #ffcd00; /* "you are here": fill only, ink text on it */
+  --here-ink: #14171a;
+  --done: light-dark(#00804a, #3ddc84);
+  --done-ink: light-dark(#ffffff, #07130d);
+  --change: light-dark(#b54708, #ff9b47); /* unsaved change markers */
   --danger: light-dark(#b42318, #ff8a80);
-  --effort-low: light-dark(#1f7a3d, #5fcf86);
-  --effort-medium: light-dark(#9a5b00, #f0b45a);
-  --effort-high: light-dark(#b42318, #ff8a80);
-  --radius: 8px;
+  --focus: light-dark(#0062ad, #7dbcff);
+
+  /* effort traffic light (always with its label) */
+  --effort-low: light-dark(#00804a, #3ddc84);
+  --effort-medium: light-dark(#b7791f, #f5b942);
+  --effort-high: light-dark(#d81e14, #ff6b61);
+
+  /* type */
+  --font: 'Overpass Variable', system-ui, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+
+  /* rhythm */
   --space: 8px;
-  --font: system-ui, sans-serif;
-  accent-color: var(--accent);
+  --radius-sm: 4px;
+  --radius: 8px;
+  --pill: 999px;
+  --header-h: 56px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  accent-color: var(--line-inner);
 }

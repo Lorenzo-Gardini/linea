@@ -1,3 +1,4 @@
+import { Ellipsis, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api } from '../../api/client';
 import type { ProjectSummary, ProjectView } from '../../api/types';
@@ -5,6 +6,7 @@ import { useLanguage, useT } from '../../i18n/i18n';
 import { navigate } from '../../router';
 import { ChoiceDialog } from '../../ui/ChoiceDialog';
 import { errorText } from '../../ui/errors';
+import { AppHeader } from '../../ui/AppHeader';
 import { Link } from '../../ui/Link';
 import { ProgressBar } from '../../ui/ProgressBar';
 import { relativeTime } from '../../ui/relativeTime';
@@ -38,16 +40,21 @@ export function Home() {
   }
 
   return (
-    <main className="page">
-      <header className="app-header">
+    <main className="screen">
+      <AppHeader>
+        <Link to="/settings" className="shell-link">
+          {t('settings.title')}
+        </Link>
+      </AppHeader>
+      <div className="page-head">
         <h1>{t('home.title')}</h1>
-        <Link to="/settings">{t('settings.title')}</Link>
-      </header>
+      </div>
       {error && <p className="danger" role="alert">{error}</p>}
       <ul className="card-grid">
         <li className="card new-card">
           <button type="button" onClick={() => void create()}>
-            <span aria-hidden="true">+</span> {t('home.new_project')}
+            <Plus size={22} aria-hidden="true" />
+            {t('home.new_project')}
           </button>
         </li>
         {projects?.map((p) => (
@@ -104,7 +111,7 @@ function ProjectCard({ project, onDelete }: { project: ProjectSummary; onDelete:
         aria-label={t('home.actions_for', { title: project.title })}
         style={{ anchorName: `--${menuId}` } as React.CSSProperties}
       >
-        ⋯
+        <Ellipsis size={18} aria-hidden="true" />
       </button>
       <div
         id={menuId}

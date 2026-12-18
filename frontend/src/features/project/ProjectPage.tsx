@@ -1,3 +1,4 @@
+import { ArrowLeft, Plus } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useProject } from '../../api/store';
@@ -9,6 +10,7 @@ import { Link } from '../../ui/Link';
 import { navigate, setLeaveGuard } from '../../router';
 import { useSynced } from '../../ui/useSynced';
 import { ProjectDetails } from './ProjectDetails';
+import { BrandMark } from '../../ui/Brand';
 import { ProgressBar } from '../../ui/ProgressBar';
 import { Graph, type GraphActions } from './Graph';
 import { ChatPanel } from './ChatPanel';
@@ -187,7 +189,7 @@ export function ProjectPage({ id }: { id: string }) {
         ) : (
           <p>{t('app.loading')}</p>
         )}
-        <Link to="/">← {t('app.home')}</Link>
+        <Link to="/">{t('app.home')}</Link>
       </main>
     );
   }
@@ -208,8 +210,12 @@ export function ProjectPage({ id }: { id: string }) {
 
   return (
     <div className="project-layout">
-      <header className="project-header">
-        <Link to="/">← {t('app.home')}</Link>
+      <header className="shell project-header">
+        <Link to="/" className="shell-link home-link">
+          <ArrowLeft size={16} aria-hidden="true" />
+          <BrandMark size={24} />
+          {t('app.home')}
+        </Link>
         <h1 className="title-field">
           <input
             aria-label={t('project.title')}
@@ -226,6 +232,7 @@ export function ProjectPage({ id }: { id: string }) {
         </h1>
         <button
           type="button"
+          className="on-shell"
           onClick={() => {
             setOpenId(null);
             setDetailsOpen(true);
@@ -237,14 +244,24 @@ export function ProjectPage({ id }: { id: string }) {
         {view.dirty && (
           <span className="unsaved">{t('draft.unsaved')}</span>
         )}
-        <button type="button" disabled={!view.dirty} onClick={() => setAsk('discard')}>
+        <button
+          type="button"
+          className="on-shell"
+          disabled={!view.dirty}
+          onClick={() => setAsk('discard')}
+        >
           {t('draft.discard')}
         </button>
-        <button type="button" disabled={!view.dirty} onClick={() => void save()}>
+        <button
+          type="button"
+          className="primary on-shell"
+          disabled={!view.dirty}
+          onClick={() => void save()}
+        >
           {t('action.save')}
         </button>
       </header>
-      <nav aria-label={t('graph.breadcrumb')} className="breadcrumb">
+      <nav aria-label={t('graph.breadcrumb')} className={`breadcrumb ${composite ? 'is-inner' : ''}`}>
         <ol>
           <li>
             {composite ? (
@@ -267,7 +284,8 @@ export function ProjectPage({ id }: { id: string }) {
         </ol>
         {!levelEmpty && (
           <button type="button" onClick={() => void addNode(zoom)}>
-            + {t('graph.add')}
+            <Plus size={16} aria-hidden="true" />
+            {t('graph.add')}
           </button>
         )}
       </nav>
@@ -285,7 +303,8 @@ export function ProjectPage({ id }: { id: string }) {
           <div className="empty-level">
             <p>{t('graph.empty')}</p>
             <button type="button" onClick={() => void addNode(zoom)}>
-              + {t('graph.add_first')}
+              <Plus size={16} aria-hidden="true" />
+              {t('graph.add_first')}
             </button>
           </div>
         ) : (

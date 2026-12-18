@@ -1,3 +1,4 @@
+import { TriangleAlert, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useSynced } from '../../ui/useSynced';
 import type { Effort, NodeChanges, NodeView, Operation, PlanNode, Timing } from '../../api/types';
@@ -51,7 +52,8 @@ export function NodeCard(props: {
     <dialog ref={ref} className="node-card" aria-labelledby={`${id}-heading`}>
       <header className="node-card-header">
         <h2 id={`${id}-heading`}>{t(activity ? 'card.activity' : 'card.composite')}</h2>
-        <button type="button" onClick={onClose}>
+        <button type="button" className="quiet" onClick={onClose}>
+          <X size={16} aria-hidden="true" />
           {t('action.close')}
         </button>
       </header>
@@ -91,7 +93,7 @@ export function NodeCard(props: {
         />
         {activity && !node.done_when.trim() && (
           <p id={`${id}-done-warning`} className="plan-node-warning">
-            <span aria-hidden="true">⚠ </span>
+            <TriangleAlert size={14} aria-hidden="true" />
             {t('node.not_verifiable')}
           </p>
         )}

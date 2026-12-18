@@ -3,6 +3,7 @@ import { api } from '../../api/client';
 import { useT } from '../../i18n/i18n';
 import { useSettings } from '../../settings';
 import { errorText } from '../../ui/errors';
+import { AppHeader } from '../../ui/AppHeader';
 import { Link } from '../../ui/Link';
 import { FolderStatusLine } from './FolderStatusLine';
 import { LlmFields, SourceNote, llmForm, llmPatch, readOnly } from './LlmFields';
@@ -50,11 +51,16 @@ export function SettingsPage() {
   }
 
   return (
-    <main className="page narrow">
-      <p>
-        <Link to="/">← {t('app.home')}</Link>
-      </p>
-      <h1>{t('settings.title')}</h1>
+    <main className="screen">
+      <AppHeader>
+        <Link to="/" className="shell-link">
+          {t('app.home')}
+        </Link>
+      </AppHeader>
+      <div className="page-head narrow">
+        <h1>{t('settings.title')}</h1>
+      </div>
+      <div className="narrow">
       <form onSubmit={save}>
         <fieldset>
           <legend>{t('settings.storage')}</legend>
@@ -113,9 +119,12 @@ export function SettingsPage() {
         </fieldset>
         {error && <p className="danger">{error}</p>}
         <p role="status">{message}</p>
-        <button type="submit">{t('action.save')}</button>
+        <button type="submit" className="primary">
+          {t('action.save')}
+        </button>
       </form>
       <p className="field-note">{t('settings.file', { path: settings.settings_path })}</p>
+      </div>
     </main>
   );
 }

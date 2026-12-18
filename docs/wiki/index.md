@@ -5,6 +5,10 @@ Code follows the wiki; when they disagree, either the code is wrong or the wiki 
 
 ## What Planner is (one paragraph)
 
+The app's display name is **Linea** (since phase 6); "Planner" / `planner` remains the technical name of the package,
+the command and these pages. User-facing overview: the [README](../../README.md).
+
+
 Planner is a local web application that turns a personal goal (work, health, relationships, …) into a plan of
 SMART, verifiable activities. The plan is a **DAG** (directed acyclic graph) of activities, at most **two levels deep**:
 a top-level node may be a *composite* that contains its own small DAG. A chat connected to an LLM creates and edits

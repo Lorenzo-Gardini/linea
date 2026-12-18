@@ -1,0 +1,20 @@
+[
+  {
+    "message": "Two questions before I plan: how far can you run today without stopping, and how many hours a week can you give to training?",
+    "operations": []
+  },
+  {
+    "message": "Here is a plan: shoes first, then a running base, strength work alongside, and the race at the end. Each step says how you will know it is done.",
+    "operations": [
+      { "op": "update_project", "changes": { "title": "Run a 10 km race", "goal": "Finish a 10 km race in April without walking.", "context": "Runs 3 km today without stopping. About 3 hours a week. Wants to race in April." } },
+      { "op": "add_node", "node": { "id": "n1", "title": "Get running shoes fitted", "done_when": "Shoes bought after a gait check", "relevance": "Prevents the injuries that stop most beginners", "effort": "low" } },
+      { "op": "add_node", "node": { "id": "n2", "title": "Build a running base", "done_when": "8 km run without stopping", "relevance": "The distance comes from steady weekly volume", "depends_on": ["n1"] } },
+      { "op": "add_node", "node": { "id": "n3", "parent_id": "n2", "title": "Run 3 times a week", "done_when": "4 consecutive weeks with 3 runs", "effort": "medium", "timing": { "kind": "cadence", "text": "3 times a week" } } },
+      { "op": "add_node", "node": { "id": "n4", "parent_id": "n2", "title": "Run 5 km without stopping", "done_when": "5 km in one go", "depends_on": ["n3"] } },
+      { "op": "add_node", "node": { "id": "n5", "parent_id": "n2", "title": "Long run of 8 km", "done_when": "8 km in one go", "effort": "high", "depends_on": ["n4"] } },
+      { "op": "add_node", "node": { "id": "n6", "title": "Strength and mobility", "done_when": "16 sessions of 20 minutes", "relevance": "Keeps knees and hips ready for the extra distance", "effort": "low", "timing": { "kind": "cadence", "text": "twice a week" }, "depends_on": ["n1"] } },
+      { "op": "add_node", "node": { "id": "n7", "title": "Register for an April 10 km race", "done_when": "Registration confirmation received", "effort": "low", "depends_on": ["n2"] } },
+      { "op": "add_node", "node": { "id": "n8", "title": "Race day", "done_when": "Crossed the finish line without walking", "effort": "high", "depends_on": ["n7"] } }
+    ]
+  }
+]

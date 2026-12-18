@@ -1,6 +1,6 @@
 """Values computed from a project, never stored (spec 03 § Derived values)."""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict
@@ -69,6 +69,37 @@ def _leaves(project: Project, root: str | None) -> list[Node]:
     if root not in parents:
         return [project.node(root)]
     return project.children_of(root)  # two levels max: children of a composite are leaves
+
+
+def next_ready(project: Project) -> Node | None:
+    """The next stop: the first ready activity, walking each level by dependency depth, then id,
+    and entering a ready composite before moving on. None when nothing is ready."""
+
+    def walk(parent: str | None) -> Node | None:
+        for n in _by_depth(project.children_of(parent)):
+            if status(project, n.id) is not Status.READY:
+                continue
+            if kind(project, n.id) is NodeKind.ACTIVITY:
+                return n
+            inner = walk(n.id)
+            if inner is not None:
+                return inner
+        return None
+
+    return walk(None)
+
+
+def _by_depth(level: Sequence[Node]) -> list[Node]:
+    ids = {n.id: n for n in level}
+    depth: dict[str, int] = {}
+
+    def of(node_id: str) -> int:
+        if node_id not in depth:
+            deps = [d for d in ids[node_id].depends_on if d in ids]
+            depth[node_id] = 1 + max((of(d) for d in deps), default=-1)  # acyclic (invariants)
+        return depth[node_id]
+
+    return sorted(level, key=lambda n: (of(n.id), int(n.id[1:])))
 
 
 class ChangeMarker(StrEnum):

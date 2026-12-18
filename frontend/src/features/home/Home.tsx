@@ -93,11 +93,17 @@ function ProjectCard({ project, onDelete }: { project: ProjectSummary; onDelete:
           {project.goal_excerpt && <p className="card-goal">{project.goal_excerpt}</p>}
           <ProgressBar progress={project.progress} label={t('progress.label')} />
           <p className="card-meta">
-            {project.ready_count > 0 && (
-              <span className="status status-ready">
+            {project.next_ready_title && (
+              <span className="status status-ready next-stop">
                 <MapPin size={13} strokeWidth={2.5} aria-hidden="true" />
-                {t('home.ready_count', { count: project.ready_count })}
+                <span>{t('home.next_stop', { title: project.next_ready_title })}</span>
               </span>
+            )}
+            {project.ready_count > 0 && (
+              <>
+                {project.next_ready_title && <> <Sep /> </>}
+                {t('home.ready_count', { count: project.ready_count })}
+              </>
             )}
             {project.ready_count > 0 && project.updated_at && <> <Sep /> </>}
             {project.updated_at && relativeTime(new Date(project.updated_at), new Date(), language)}

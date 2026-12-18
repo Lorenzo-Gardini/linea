@@ -25,6 +25,7 @@ test('a saved project shows its progress and can be deleted after confirmation',
   await expect(card).toContainText('Finish a 10 km race');
   await expect(card).toContainText('1/2');
   await expect(card).toContainText('1 ready');
+  await expect(card).toContainText('Next stop: First run');
   await expect(card.getByRole('progressbar')).toHaveAttribute('aria-valuenow', /\d+/);
   await expect(card).toContainText('now');
 

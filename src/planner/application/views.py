@@ -12,6 +12,7 @@ from planner.domain import (
     Status,
     change_markers,
     kind,
+    next_ready,
     progress,
     status,
 )
@@ -51,6 +52,7 @@ def summarize(project: Project) -> ProjectSummary:
         revision=project.revision,
         progress=progress(project),
         ready_count=_ready_count(project),
+        next_ready_title=(nxt.title if (nxt := next_ready(project)) else None),
     )
 
 

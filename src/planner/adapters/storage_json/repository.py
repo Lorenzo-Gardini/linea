@@ -18,7 +18,7 @@ from planner.application.ports import (
 from planner.application.views import summarize
 from planner.domain import Project
 
-INDEX_SCHEMA_VERSION = 1
+INDEX_SCHEMA_VERSION = 2  # 2: summaries carry next_ready_title (older caches are rebuilt)
 
 
 class _IndexEntry(ProjectSummary):

@@ -156,5 +156,6 @@
   "card.depends_on": "Dipende da…",
   "card.depends_on_legend": "“{title}” dipende da",
   "chat.empty": "Descrivi il tuo obiettivo con parole tue. L'assistente chiede ciò che gli serve, poi propone un piano che puoi modificare.",
-  "progress.percent": "{percent} %"
+  "progress.percent": "{percent} %",
+  "home.next_stop": "Prossima fermata: {title}"
 }

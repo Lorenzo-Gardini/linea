@@ -156,3 +156,9 @@ Example LLM change set:
 - Discarding a never-saved project abandons it: the draft is dropped and the user returns home.
 - The draft remembers the `revision` it was based on; save fails with a conflict if the file on disk has a different one.
 - Chat messages are appended to the draft and saved with it; Discard keeps them.
+
+### Next stop
+
+`next_ready(project)` is the first **ready** activity, walking the top level by dependency depth (longest path from the
+level's sources), then by numeric id, and entering a ready composite (same order inside) before moving on. `None` when
+nothing is ready. The home screen shows it as "Next stop"; the index caches it (index schema 2).

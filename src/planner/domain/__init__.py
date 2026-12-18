@@ -8,6 +8,7 @@ from planner.domain.derived import (
     change_markers,
     is_complete,
     kind,
+    next_ready,
     progress,
     status,
 )
@@ -60,6 +61,7 @@ __all__ = [
     "is_complete",
     "kind",
     "new_project",
+    "next_ready",
     "parse_operations",
     "progress",
     "status",

@@ -76,6 +76,7 @@ export interface ProjectSummary {
   revision: number;
   progress: Progress;
   ready_count: number;
+  next_ready_title: string | null;
   readable: boolean;
   error: string | null;
 }

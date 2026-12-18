@@ -23,6 +23,7 @@ class ProjectSummary(BaseModel):
     revision: int = 0
     progress: Progress = Progress(done=0, total=0, percent=0)
     ready_count: int = 0
+    next_ready_title: str | None = None  # the next stop (domain `next_ready`)
     readable: bool = True
     error: str | None = None
 

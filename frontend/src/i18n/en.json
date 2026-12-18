@@ -156,5 +156,6 @@
   "card.depends_on": "Depends on…",
   "card.depends_on_legend": "“{title}” depends on",
   "chat.empty": "Describe your goal in your own words. The assistant asks what it needs to know, then proposes a plan you can edit.",
-  "progress.percent": "{percent} %"
+  "progress.percent": "{percent} %",
+  "home.next_stop": "Next stop: {title}"
 }

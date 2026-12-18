@@ -47,3 +47,11 @@ def test_in_memory_draft_store():
     store.put(d)
     store.clear()
     assert store.get(d.project.id) is None
+
+
+def test_summary_has_next_ready_title():
+    from planner.application.views import summarize
+
+    p = project(node("n1", title="Buy shoes"), node("n2", deps=["n1"], title="First run"))
+    assert summarize(p).next_ready_title == "Buy shoes"
+    assert summarize(project()).next_ready_title is None

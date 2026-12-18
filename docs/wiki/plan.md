@@ -163,8 +163,8 @@ the commit. Remove nothing: ticked items are the record.
 - [ ] Ceiling items the finish review left open (not defects): 45° octilinear routing of the lines; the goal named as
       the line's terminus; an animation handing the "you are here" marker to the next station when one is completed;
       interchange stations hinting at the inner (blue) line.
-- [ ] The home card cannot name the next stop: `ProjectSummary` has no "next ready activity" field. Add it to the API
-      (derived in the domain) before showing it; never compute it in the frontend.
+- [x] The home card cannot name the next stop: `ProjectSummary` has no "next ready activity" field. Add it to the API
+      (derived in the domain) before showing it; never compute it in the frontend. — closed in open-points (2026-12-18)
 - [ ] The inline project-title field in the band has no visible border at rest (edit-in-place pattern); judge against
       WCAG 1.4.11 in the next accessibility pass.
 - [ ] Narrow widths are not designed: below ~1000px the project band and the chat column crowd the canvas.

@@ -58,3 +58,20 @@ test('completing a step marks the moment on its station and on the next stop', a
   await expect(node(page, 'Get ready').locator('.station')).toHaveClass(/moment-filled/);
   await expect(node(page, 'Training').locator('.station')).toHaveClass(/moment-arrived/);
 });
+
+test('the terminus never lands on a deleted station', async ({ page, request }) => {
+  const id = await goalProject(request);
+  await page.goto(`/projects/${id}`);
+  await node(page, 'Race').focus();
+  await page.keyboard.press('Delete');
+  const ghost = await page.locator('.react-flow__node-ghost').boundingBox();
+  const terminus = await page.locator('.react-flow__node-terminus').boundingBox();
+  if (!ghost || !terminus) throw new Error('ghost or terminus missing');
+  const overlap = !(
+    terminus.x >= ghost.x + ghost.width ||
+    ghost.x >= terminus.x + terminus.width ||
+    terminus.y >= ghost.y + ghost.height ||
+    ghost.y >= terminus.y + terminus.height
+  );
+  expect(overlap).toBe(false);
+});

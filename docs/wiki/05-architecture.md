@@ -132,7 +132,7 @@ base_revision}`; `ghosts` are the saved nodes shown as deleted.
 
 Errors are `{"error": {"code", "message", "op_index"}}`: domain errors and `invalid_value` 422 (with `op_index`),
 `invalid_request` 422 (never echoes input), `unreadable` 422, `invalid_folder` 422, `not_found` 404,
-`internal` 500 (any unexpected error: logged with its traceback, nothing echoed), `revision_conflict` 409 (adds `expected`, `actual`), `no_projects_dir` 409, `llm_not_configured` 409, `llm_invalid` 422
+`internal` 500 (any unexpected error: logged with its traceback, nothing echoed), `revision_conflict` 409 (adds `expected`, `actual`), `no_projects_dir` 409, `llm_not_configured` 409, `folder_changed` 409 (the projects folder changed while the assistant was thinking: the reply is dropped with its draft), `llm_invalid` 422
 (change set still invalid after the retries), `llm_error` 502 (provider failure or timeout, key-free), `forbidden` 403, `settings_error` 500,
 other HTTP errors `http_<status>` (e.g. `http_405`). A foreign Host header is refused by the middleware with a plain-text
 400 before any route runs. A projects folder must be an absolute path (after `~` expansion).

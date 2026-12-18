@@ -5,6 +5,7 @@ import logging
 import os
 import socket
 import sys
+import threading
 import webbrowser
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -134,5 +135,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"Planner running at {url} (Ctrl+C to stop)")
     _configure_logging(args.log_level)
     config = uvicorn.Config(app, host=args.host, port=args.port, log_level=args.log_level)
-    _Server(config, on_ready=None if args.no_browser else lambda: webbrowser.open(url)).run()
+
+    def open_browser() -> None:
+        # off the event loop: a console browser (lynx, w3m) blocks until it exits
+        threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
+
+    _Server(config, on_ready=None if args.no_browser else open_browser).run()
     return 0

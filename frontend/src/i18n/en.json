@@ -162,5 +162,6 @@
   "app.retry": "Try again",
   "app.crashed": "Something went wrong on this screen.",
   "app.reload": "Reload the page",
-  "graph.goal": "Goal"
+  "graph.goal": "Goal",
+  "error.folder_changed": "The projects folder changed while the assistant was thinking. Ask again."
 }

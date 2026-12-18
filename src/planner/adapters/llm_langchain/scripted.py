@@ -66,7 +66,8 @@ class ScriptedChatModel(BaseChatModel):
         **kwargs: Any,
     ) -> ChatResult:
         delay = self.delays.pop(0) if self.delays else 0.0
-        result = self._reply(messages)  # taken before waiting: a cancelled call still uses its entry
+        # taken before waiting: a cancelled call still uses up its entry
+        result = self._reply(messages)
         if delay:
             await asyncio.sleep(delay)
         return result

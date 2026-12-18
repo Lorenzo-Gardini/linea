@@ -8,7 +8,7 @@ const CODES = [
   'self_dependency', 'duplicate_dependency', 'dependency_absent', 'cycle', 'composite_completed',
   'not_activity', 'forbidden_origin', 'invalid_request', 'unreadable', 'invalid_folder', 'not_found',
   'revision_conflict', 'no_projects_dir', 'forbidden', 'settings_error', 'llm_not_configured',
-  'llm_invalid', 'llm_error', 'network',
+  'llm_invalid', 'llm_error', 'network', 'folder_changed',
 ];
 
 describe('error translations', () => {

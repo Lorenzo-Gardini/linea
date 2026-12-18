@@ -182,6 +182,16 @@ the commit. Remove nothing: ticked items are the record.
 - [ ] The README's vLLM and LM Studio steps were written from their documented interfaces, not run against a real
       server (no local model on the build machine).
 
+**From the open-points round (2026-12-18), final review**
+
+- [ ] `_default_mode` reads the umask by setting it to 0 and back: process-wide and not thread-safe (all routes are
+      async today). Fix: read the umask once at import.
+- [ ] An unexpected error is logged twice (our handler, then uvicorn after Starlette re-raises). Cosmetic.
+- [ ] After the assistant deletes the composite the user is zoomed into, a Discard that restores it brings the zoom
+      back inside it. Fix: clear the zoom state when the node disappears.
+- Ruling: `PUT /settings` reads the folder without the draft guard; no visible effect, because drafts of the old folder
+  are already dropped by the first request that observes a hand-edited `settings.json`.
+
 **Undecided → decided by the user on 2026-12-18** (recommended rulings applied)
 
 - Fixed: the 20-message history window always starts with a user message; the canvas refits when a level gains or

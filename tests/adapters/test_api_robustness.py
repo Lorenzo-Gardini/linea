@@ -99,3 +99,66 @@ def test_chat_task_cancelled_with_route(tmp_path, folder):
 
     asyncio.run(run())
     assert client.get(f"/api/projects/{pid}").json()["project"]["nodes"] == []
+
+
+def test_chat_reply_is_dropped_when_the_folder_changed_meanwhile(tmp_path):
+    first, second = tmp_path / "a", tmp_path / "b"
+    first.mkdir()
+    second.mkdir()
+    settings = tmp_path / "s.json"
+    slow = ScriptedChatModel(responses=[respond_call("late", [])], delays=[0.4])
+    store = JsonSettingsStore(settings, {}, CliOverrides(provider="anthropic", api_key="k" * 20))
+    store.save(Settings(projects_dir=str(first)))
+    app = create_app(store, static_dir=tmp_path, model_factory=lambda s: slow)
+    client = TestClient(app, base_url="http://127.0.0.1", headers=HEADERS)
+    pid = client.post("/api/projects", json={"title": "In a"}).json()["project"]["id"]
+    client.post(f"/api/projects/{pid}/save")
+
+    async def call(method: str, path: str, body: bytes = b"") -> int:
+        incoming = [{"type": "http.request", "body": body}]
+        status: list[int] = []
+
+        async def receive() -> dict:
+            if incoming:
+                return incoming.pop(0)
+            await asyncio.sleep(3600)
+            return {"type": "http.disconnect"}
+
+        async def send(message: dict) -> None:
+            if message["type"] == "http.response.start":
+                status.append(message["status"])
+
+        scope = {
+            "type": "http",
+            "asgi": {"version": "3.0"},
+            "http_version": "1.1",
+            "method": method,
+            "scheme": "http",
+            "path": path,
+            "raw_path": path.encode(),
+            "root_path": "",
+            "query_string": b"",
+            "headers": [
+                (b"host", b"127.0.0.1"),
+                (b"x-planner", b"1"),
+                (b"content-type", b"application/json"),
+            ],
+            "client": ("127.0.0.1", 50000),
+            "server": ("127.0.0.1", 80),
+        }
+        await app(scope, receive, send)
+        return status[0]
+
+    async def run() -> int:
+        chat = asyncio.ensure_future(
+            call("POST", f"/api/projects/{pid}/chat", json.dumps({"message": "hi"}).encode())
+        )
+        await asyncio.sleep(0.1)
+        settings.write_text(json.dumps({"schema_version": 1, "projects_dir": str(second)}))
+        assert await call("GET", "/api/projects") == 200  # another tab notices folder b
+        return await chat
+
+    assert asyncio.run(run()) == 409
+    r = client.post(f"/api/projects/{pid}/save", json={"force": True})
+    assert r.status_code == 404  # no draft of folder a can be saved into b
+    assert list(second.glob("*.json")) == []

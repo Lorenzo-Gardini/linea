@@ -1,3 +1,4 @@
+import threading
 from types import SimpleNamespace
 
 import pytest
@@ -25,8 +26,16 @@ def runs(monkeypatch):
             if self.on_ready:
                 self.on_ready()  # the real server calls it once the port is bound
 
+    opened = threading.Event()
+
+    def fake_open(url):
+        rec.browser = url
+        rec.browser_thread = threading.current_thread()
+        opened.set()
+
     monkeypatch.setattr("planner.cli._Server", FakeServer)
-    monkeypatch.setattr("planner.cli.webbrowser.open", lambda url: setattr(rec, "browser", url))
+    monkeypatch.setattr("planner.cli.webbrowser.open", fake_open)
+    rec.opened = opened
     return rec
 
 
@@ -35,6 +44,7 @@ def test_main_runs_server_with_flags(tmp_path, runs):
         main(["--config", str(tmp_path / "s.json"), "--port", "9000", "--log-level", "DEBUG"]) == 0
     )
     assert runs.server == {"host": "127.0.0.1", "port": 9000, "log_level": "debug"}
+    assert runs.opened.wait(2)
     assert runs.browser == "http://127.0.0.1:9000"
 
 
@@ -46,6 +56,7 @@ def test_no_browser(tmp_path, runs):
 
 def test_wildcard_host_opens_localhost(tmp_path, runs):
     main(["--config", str(tmp_path / "s.json"), "--host", "0.0.0.0"])
+    assert runs.opened.wait(2)
     assert runs.browser == "http://127.0.0.1:8765"
 
 
@@ -140,3 +151,10 @@ def test_invalid_log_level_env_exits_2(tmp_path, monkeypatch, capsys, runs):
     assert main(["--config", str(tmp_path / "s.json"), "--no-browser"]) == 2
     assert "PLANNER_LOG_LEVEL" in capsys.readouterr().err
     assert runs.server is None
+
+
+def test_browser_opens_off_the_server_thread(tmp_path, runs):
+    # a console browser (lynx, w3m) blocks until it exits: it must not block the event loop
+    main(["--config", str(tmp_path / "s.json")])
+    assert runs.opened.wait(2)
+    assert runs.browser_thread is not threading.main_thread()

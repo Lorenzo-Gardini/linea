@@ -65,6 +65,10 @@ class NoProjectsDir(Exception):
     pass
 
 
+class FolderChanged(Exception):
+    """The projects folder changed while a request was in flight; its result belongs elsewhere."""
+
+
 class CreateProject(BaseModel):
     title: str
 
@@ -157,7 +161,7 @@ def create_app(
             raise NoProjectsDir
         return ProjectService(JsonProjectRepository(folder), drafts, clock)
 
-    def chat_service() -> ChatService:
+    def chat_service() -> tuple[ChatService, Path]:
         resolved = current_settings()
         if resolved.projects_dir.value is None:
             raise NoProjectsDir
@@ -169,7 +173,7 @@ def create_app(
             keys=_keys(resolved),
         )
         repository = JsonProjectRepository(resolved.projects_dir.value)
-        return ChatService(repository, drafts, planner, clock)
+        return ChatService(repository, drafts, planner, clock), resolved.projects_dir.value
 
     # --- error mapping -------------------------------------------------------------------
     @app.exception_handler(DomainError)
@@ -219,6 +223,10 @@ def create_app(
     @app.exception_handler(PlannerError)
     async def llm_error(_: Request, e: PlannerError) -> JSONResponse:
         return _error(502, "llm_error", str(e))
+
+    @app.exception_handler(FolderChanged)
+    async def folder_changed(_: Request, e: FolderChanged) -> JSONResponse:
+        return _error(409, "folder_changed", "the projects folder changed meanwhile; ask again")
 
     @app.exception_handler(Exception)
     async def unexpected(_: Request, e: Exception) -> JSONResponse:
@@ -288,7 +296,8 @@ def create_app(
     @app.post("/api/projects/{project_id}/chat", response_model=None)
     async def chat(project_id: UUID, body: ChatRequest, request: Request) -> ChatResult | Response:
         # the UI's Cancel closes the request: stop waiting for the model, apply nothing
-        task = asyncio.ensure_future(chat_service().send(project_id, body.message))
+        chat_svc, folder = chat_service()
+        task = asyncio.ensure_future(chat_svc.send(project_id, body.message))
         try:
             while not task.done():
                 await asyncio.wait({task}, timeout=0.5)
@@ -296,7 +305,13 @@ def create_app(
                     task.cancel()
                     await asyncio.gather(task, return_exceptions=True)
                     return Response(status_code=499)
-            return task.result()
+            result = task.result()
+            if current_settings().projects_dir.value != folder:
+                # another tab moved to a different folder while the model was thinking: this draft
+                # belongs to the old folder and must never be saved into the new one
+                drafts.drop(project_id)
+                raise FolderChanged
+            return result
         finally:
             task.cancel()  # the route itself cancelled (shutdown): the change set must not land
 

@@ -220,10 +220,12 @@ function buildLevel(view: ProjectView, parent: string | null, actions: GraphActi
     .sort((a, b) => (cells.get(b.id)?.column ?? 0) - (cells.get(a.id)?.column ?? 0))[0];
   if (parent === null && last) {
     const end = at(last.id);
+    // after every cell of the centre row, ghosts of deleted stations included
+    const lastColumn = Math.max(...[...cells.values()].filter((c) => c.row === 0).map((c) => c.column));
     nodes.push({
       id: TERMINUS,
       type: 'terminus',
-      position: { x: end.x + COLUMN_WIDTH, y: end.y },
+      position: { x: (lastColumn + 1) * COLUMN_WIDTH, y: end.y },
       data: { text: view.project.goal.trim() || view.project.title },
       selectable: false,
       focusable: false,

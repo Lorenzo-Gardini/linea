@@ -162,5 +162,6 @@
   "app.retry": "Riprova",
   "app.crashed": "Qualcosa è andato storto in questa schermata.",
   "app.reload": "Ricarica la pagina",
-  "graph.goal": "Obiettivo"
+  "graph.goal": "Obiettivo",
+  "error.folder_changed": "La cartella dei progetti è cambiata mentre l'assistente pensava. Chiedi di nuovo."
 }

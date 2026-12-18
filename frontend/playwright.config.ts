@@ -24,6 +24,12 @@ export default defineConfig({
       testIgnore: /(onboarding|chat|flows)\.spec\.ts/,
       use: { baseURL: 'http://127.0.0.1:8802' },
     },
+    // N11: the same specs on Firefox and WebKit (chat, flows and onboarding consume their server's state once)
+    ...(['firefox', 'webkit'] as const).map((browserName) => ({
+      name: `ready-${browserName}`,
+      testIgnore: /(onboarding|chat|flows)\.spec\.ts/,
+      use: { baseURL: 'http://127.0.0.1:8802', browserName },
+    })),
   ],
   webServer: [
     server(8801, 'fresh'),

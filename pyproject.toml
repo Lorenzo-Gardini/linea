@@ -4,6 +4,8 @@ version = "0.1.0"
 description = "Turn personal goals into a DAG of SMART activities, with an LLM planning assistant."
 readme = "README.md"
 requires-python = ">=3.14"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
     "fastapi>=0.168.1",
     "langchain>=1.7.0",

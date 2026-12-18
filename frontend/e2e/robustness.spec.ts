@@ -44,3 +44,24 @@ test('a malformed project address shows the not-found page', async ({ page }) =>
   await page.goto('/projects/%E0');
   await expect(page.getByText('Page not found.')).toBeVisible();
 });
+
+test('the canvas refits when activities are added', async ({ page, request }) => {
+  const id = await savedProject(request, `Fit ${Date.now()}`, [
+    { op: 'add_node', node: { id: 'n1', title: 'First', done_when: 'a' } },
+  ]);
+  await page.goto(`/projects/${id}`);
+  for (let i = 0; i < 7; i++) {
+    await page.getByRole('button', { name: 'Add activity' }).click();
+    await page.keyboard.press('Escape');
+  }
+  await expect(page.locator('.react-flow__node-plan')).toHaveCount(8);
+  await page.waitForTimeout(500);
+  const canvas = await page.getByRole('region', { name: 'Plan' }).boundingBox();
+  if (!canvas) throw new Error('no canvas');
+  for (const box of await page.locator('.react-flow__node-plan').evaluateAll((els) =>
+    els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect),
+  )) {
+    expect(box.top).toBeGreaterThanOrEqual(canvas.y - 1);
+    expect(box.bottom).toBeLessThanOrEqual(canvas.y + canvas.height + 1);
+  }
+});

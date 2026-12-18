@@ -180,4 +180,4 @@ is described in [DESIGN.md](DESIGN.md) and the product context in [PRODUCT.md](P
 
 The package and command are still called `planner`; Linea is the name of the app.
 
-<sub>Version 0.1.0. No licence has been chosen yet. Screenshots show demo content produced with a scripted assistant.</sub>
+<sub>Version 0.1.0. Released under the [MIT licence](LICENSE). Screenshots show demo content produced with a scripted assistant.</sub>

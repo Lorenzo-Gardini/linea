@@ -13,9 +13,14 @@ async function rename(page: Page, title: string) {
 }
 
 async function connect(page: Page, from: string, to: string) {
-  await node(page, from).locator('.react-flow__handle.source').hover();
+  // a real, gradual drag: Firefox and WebKit need the intermediate pointer moves
+  await node(page, from).hover();
+  const source = await node(page, from).locator('.react-flow__handle.source').boundingBox();
+  const target = await node(page, to).locator('.react-flow__handle.target').boundingBox();
+  if (!source || !target) throw new Error('handles not found');
+  await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2);
   await page.mouse.down();
-  await node(page, to).locator('.react-flow__handle.target').hover();
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 12 });
   await page.mouse.up();
 }
 
@@ -48,6 +53,7 @@ test('build a small plan by hand', async ({ page, request }) => {
   await expect(node(page, 'Alpha')).not.toContainText('Not verifiable yet');
 
   // ticking a waiting activity is allowed, with a notice
+  await card(page).getByRole('button', { name: 'Close' }).click(); // the open card covers the canvas edge
   await node(page, 'Beta').click();
   await card(page).getByRole('checkbox', { name: 'Completed' }).check();
   await expect(card(page).getByRole('status')).toContainText('still waiting');

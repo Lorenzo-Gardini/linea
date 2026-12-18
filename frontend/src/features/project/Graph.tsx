@@ -4,13 +4,14 @@ import {
   ReactFlow,
   useEdgesState,
   useNodesState,
+  useReactFlow,
   type Edge,
   type Node,
   type NodeProps,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { Check, ChevronRight, PanelRight, TriangleAlert } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { NodeView, PlanNode, ProjectView } from '../../api/types';
 import { useT } from '../../i18n/i18n';
 import { COLUMN_WIDTH, ROW_HEIGHT, layoutLevel } from '../../layout/layout';
@@ -153,6 +154,21 @@ function TerminusBox({ data }: NodeProps<Node<TerminusData, 'terminus'>>) {
 }
 
 const NODE_TYPES = { plan: PlanNodeBox, ghost: GhostBox, terminus: TerminusBox };
+
+/** Refit when the level gains or loses nodes, so a new station never lands off-screen. */
+function FitWhenCountChanges({ count }: { count: number }) {
+  const { fitView } = useReactFlow();
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false; // the initial fit is the fitView prop's job
+      return;
+    }
+    const frame = requestAnimationFrame(() => void fitView({ maxZoom: 1, duration: 200 }));
+    return () => cancelAnimationFrame(frame);
+  }, [count, fitView]);
+  return null;
+}
 const TERMINUS = '__terminus';
 
 function buildLevel(view: ProjectView, parent: string | null, actions: GraphActions) {
@@ -278,6 +294,8 @@ export function Graph(props: { view: ProjectView; parent: string | null; actions
       fitView
       fitViewOptions={{ maxZoom: 1 }}
       proOptions={{ hideAttribution: true }}
-    />
+    >
+      <FitWhenCountChanges count={level.nodes.length} />
+    </ReactFlow>
   );
 }

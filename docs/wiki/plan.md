@@ -72,6 +72,8 @@ Record any pattern it leads us to adopt in the phase 5 plan or an ADR.
 
 ## Backlog (not scheduled)
 
+- Octilinear (45°) routing of the transit lines (custom React Flow edge); left out of the 2026-12-18 open-points round.
+
 - Streaming of the assistant message
 - Native folder picker
 - OS keychain for API keys
@@ -168,34 +170,36 @@ the commit. Remove nothing: ticked items are the record.
 - [x] The inline project-title field in the band has no visible border at rest (edit-in-place pattern); judge against
       WCAG 1.4.11 in the next accessibility pass. — closed in open-points (2026-12-18)
 - [x] Narrow widths are not designed: below ~1000px the project band and the chat column crowd the canvas. — closed in open-points (2026-12-18)
-- [ ] `e2e/review-fixes.spec.ts` "a dependency can be added and removed from the card" timed out once in about six
-      full runs; not reproduced in 9 later runs. Watch for flakiness.
-- [ ] design-taste-frontend's finish gate was not run: it targets marketing sites (one section per screen, photographs),
-      not an app screen; its hover/press, single-system and contrast rules were applied by hand.
+- [x] `e2e/review-fixes.spec.ts` "a dependency can be added and removed from the card" timed out once in about six
+      full runs; not reproduced in 9 later runs. Watch for flakiness. — not reproduced since; the suite now passes on three browsers (105 tests)
+- [x] design-taste-frontend's finish gate was not run: it targets marketing sites (one section per screen, photographs),
+      not an app screen; its hover/press, single-system and contrast rules were applied by hand. — decided in open-points (2026-12-18): not applicable to an app screen
 
 **From phase 7 (documentation)**
 
-- [ ] No licence is chosen and the repository has no remote: the README says so and uses `git clone <this repository>`.
-      Choose a licence and fill in the URL before publishing.
+- [x] No licence is chosen and the repository has no remote: the README says so and uses `git clone <this repository>`.
+      Choose a licence and fill in the URL before publishing. — licence closed in open-points (2026-12-18): MIT; the clone URL waits for a remote
 - [ ] The README's vLLM and LM Studio steps were written from their documented interfaces, not run against a real
       server (no local model on the build machine).
 
-**Undecided (spec silent, revisit when the UI exists)**
+**Undecided → decided by the user on 2026-12-18** (recommended rulings applied)
 
-- A project whose file became unreadable cannot be saved, even forced (N5: never rewrite an unreadable file), so its open
-  draft is stuck; it also cannot be trashed (422).
-- After a discard that keeps chat-only differences the view stays `dirty` (relevant once the chat exists, phase 4).
-- ~~After 20-message trimming the history can start with an assistant turn~~ — fixed in open-points (2026-12-18):
-  the window always starts with a user message.
-- Two chat requests on the same project at once: both are answered, but a second change set that conflicts with the first
-  (e.g. the same new id) fails with `llm_invalid` and its reply is lost.
-- Discarding a draft whose file was trashed elsewhere returns `{"abandoned": true}` although the project was once saved.
-- E2E runs on Chromium only; Firefox and Safari (N11) are not covered automatically.
-- The canvas fits the view only when a level is first shown; nodes added later may land off-screen.
-- A Cancel that arrives in the last 0.5 s, after the server applied the change set, shows the applied changes (the UI
-  reloads the real state).
+- Fixed: the 20-message history window always starts with a user message; the canvas refits when a level gains or
+  loses nodes; e2e runs on Chromium, Firefox and WebKit (chat, flows and onboarding on Chromium only: they consume
+  their server's script and state once).
+- Moved to accepted limitations below: unreadable projects stay read-only; chat-only changes keep the project unsaved;
+  a second chat is blocked by the disabled Send; discard of a project trashed elsewhere answers "abandoned"; a Cancel
+  in the last 0.5 s shows the applied changes.
 
 **Accepted limitations (decided, not bugs)**
+
+- A project whose file became unreadable is read-only: it cannot be saved, even forced (N5: never rewrite an unreadable
+  file), nor trashed through the app; fix or remove the file by hand.
+- Chat-only differences keep the project "unsaved" after a discard: the conversation is part of the project file.
+- One chat request at a time per project: Send is disabled while the assistant thinks.
+- Discarding a draft whose file was trashed elsewhere answers `{"abandoned": true}`.
+- A Cancel that arrives in the last 0.5 s, after the server applied the change set, shows the applied changes (the UI
+  reloads the real state).
 
 - The index fingerprint is `(mtime_ns, size)`: an edit by another program that keeps the size and lands within the
   file system's mtime granularity shows a stale summary until the file changes again (ADR-0007 amendment).

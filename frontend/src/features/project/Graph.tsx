@@ -27,31 +27,59 @@ export interface GraphActions {
 }
 
 type PlanNodeData = { node: PlanNode; info: NodeView; actions: GraphActions };
-type FlowNode = Node<PlanNodeData, 'plan'>;
+type GhostData = { node: PlanNode };
+type FlowNode = Node<PlanNodeData, 'plan'> | Node<GhostData, 'ghost'>;
 
-function PlanNodeBox({ data }: NodeProps<FlowNode>) {
+function Marker({ marker }: { marker: NodeView['marker'] }) {
+  const t = useT();
+  return marker ? <span className={`marker marker-${marker}`}>{t(`marker.${marker}`)}</span> : null;
+}
+
+function PlanNodeBox({ data }: NodeProps<Node<PlanNodeData, 'plan'>>) {
   const t = useT();
   const { node, info, actions } = data;
   const composite = info.kind === 'composite';
-  const classes = ['plan-node', `is-${info.status}`, composite ? 'is-composite' : 'is-activity'];
+  const classes = [
+    'plan-node',
+    `is-${info.status}`,
+    composite ? 'is-composite' : 'is-activity',
+    info.marker ? `has-marker marker-${info.marker}` : '',
+  ];
   return (
     <div className={classes.join(' ')}>
       <Handle type="target" position={Position.Left} />
       <div className="plan-node-title">{node.title}</div>
+      <Marker marker={info.marker} />
       {composite ? (
         <>
           <span className="plan-node-progress">
             {info.status === 'completed' && <span aria-hidden="true">✓ </span>}
             {t('progress.summary', { ...info.progress })}
           </span>
-          <button
-            type="button"
-            className="nodrag"
-            aria-label={t('graph.open', { title: node.title })}
-            onClick={() => actions.onZoom(node.id)}
-          >
-            {t('graph.zoom_in')}
-          </button>
+          <span className="plan-node-buttons">
+            <button
+              type="button"
+              className="nodrag"
+              aria-label={t('graph.open', { title: node.title })}
+              onClick={(e) => {
+                e.stopPropagation();
+                actions.onZoom(node.id);
+              }}
+            >
+              {t('graph.zoom_in')}
+            </button>
+            <button
+              type="button"
+              className="nodrag"
+              aria-label={t('graph.details_of', { title: node.title })}
+              onClick={(e) => {
+                e.stopPropagation();
+                actions.onOpen(node.id);
+              }}
+            >
+              {t('graph.details')}
+            </button>
+          </span>
         </>
       ) : (
         <>
@@ -72,22 +100,47 @@ function PlanNodeBox({ data }: NodeProps<FlowNode>) {
   );
 }
 
-const NODE_TYPES = { plan: PlanNodeBox };
+/** A node deleted in the draft, shown dashed until save (UI 11 § Node appearance). */
+function GhostBox({ data }: NodeProps<Node<GhostData, 'ghost'>>) {
+  return (
+    <div className="plan-node is-ghost">
+      <div className="plan-node-title">{data.node.title}</div>
+      <Marker marker="deleted" />
+    </div>
+  );
+}
+
+const NODE_TYPES = { plan: PlanNodeBox, ghost: GhostBox };
 
 function buildLevel(view: ProjectView, parent: string | null, actions: GraphActions) {
-  const level = view.project.nodes.filter((n) => n.parent_id === parent);
-  const cells = layoutLevel(level);
-  const nodes: FlowNode[] = level
-    .filter((n) => view.nodes[n.id])
-    .map((n) => {
-      const cell = cells.get(n.id) ?? { column: 0, row: 0 };
-      return {
+  const level = view.project.nodes.filter((n) => n.parent_id === parent && view.nodes[n.id]);
+  const ghosts = view.ghosts.filter((n) => n.parent_id === parent);
+  const cells = layoutLevel([...level, ...ghosts]);
+  const at = (id: string) => {
+    const cell = cells.get(id) ?? { column: 0, row: 0 };
+    return { x: cell.column * COLUMN_WIDTH, y: cell.row * ROW_HEIGHT };
+  };
+  const nodes: FlowNode[] = [
+    ...level.map(
+      (n): FlowNode => ({
         id: n.id,
-        type: 'plan' as const,
-        position: { x: cell.column * COLUMN_WIDTH, y: cell.row * ROW_HEIGHT },
+        type: 'plan',
+        position: at(n.id),
         data: { node: n, info: view.nodes[n.id] as NodeView, actions },
-      };
-    })
+      }),
+    ),
+    ...ghosts.map(
+      (n): FlowNode => ({
+        id: n.id,
+        type: 'ghost',
+        position: at(n.id),
+        data: { node: n },
+        selectable: false,
+        focusable: false,
+        connectable: false,
+      }),
+    ),
+  ]
     // DOM order = tab order: by column, then row (UI 11 § Keyboard)
     .sort((a, b) => a.position.x - b.position.x || a.position.y - b.position.y);
   const edges: Edge[] = level.flatMap((n) =>
@@ -110,15 +163,12 @@ export function Graph(props: { view: ProjectView; parent: string | null; actions
     setNodes(level.nodes);
     setEdges(level.edges);
   }, [level, setNodes, setEdges]);
-  const focusedNode = () => {
-    const element = document.activeElement?.closest<HTMLElement>('.react-flow__node');
-    const id = element?.dataset.id;
-    return id ? nodes.find((n) => n.id === id) : undefined;
-  };
+
   // keyboard on a focused node (UI 11 § Keyboard): Enter opens, Space ticks, Delete removes
   const onKeyDown = (e: React.KeyboardEvent) => {
-    const node = focusedNode();
-    if (!node || !(e.target as HTMLElement).classList.contains('react-flow__node')) return;
+    const target = e.target as HTMLElement;
+    const node = nodes.find((n) => n.id === target.dataset.id);
+    if (!node || node.type !== 'plan' || !target.classList.contains('react-flow__node')) return;
     const composite = node.data.info.kind === 'composite';
     if (e.key === 'Enter') actions[composite ? 'onZoom' : 'onOpen'](node.id);
     else if (e.key === ' ' && !composite) actions.onToggle(node.id);
@@ -127,6 +177,7 @@ export function Graph(props: { view: ProjectView; parent: string | null; actions
     e.preventDefault();
     e.stopPropagation();
   };
+
   return (
     <ReactFlow
       onKeyDownCapture={onKeyDown}
@@ -135,16 +186,18 @@ export function Graph(props: { view: ProjectView; parent: string | null; actions
       nodeTypes={NODE_TYPES}
       onNodesChange={onNodesChange}
       onEdgesChange={onEdgesChange}
-      onNodeClick={(_, node) =>
-        node.data.info.kind === 'composite' ? actions.onZoom(node.id) : actions.onOpen(node.id)
-      }
+      onNodeClick={(_, node) => {
+        if (node.type !== 'plan') return;
+        if (node.data.info.kind === 'composite') actions.onZoom(node.id);
+        else actions.onOpen(node.id);
+      }}
       onConnect={(c) => actions.onConnect(c.source, c.target)}
       deleteKeyCode={['Delete', 'Backspace']}
       onBeforeDelete={async ({ nodes: deleted, edges: removed }) => {
         // every change goes through the server as a change set; React Flow deletes nothing itself
-        const first = deleted[0];
+        const first = deleted.find((n) => n.type === 'plan');
         if (first) actions.onDeleteNode(first.id);
-        else actions.onDeleteEdges(removed.map((edge) => ({ source: edge.source, target: edge.target })));
+        else actions.onDeleteEdges(removed.map((e) => ({ source: e.source, target: e.target })));
         return false;
       }}
       nodesDraggable={false}

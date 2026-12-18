@@ -1,18 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { useSynced } from '../../ui/useSynced';
 import type { Effort, NodeChanges, NodeView, Operation, PlanNode, Timing } from '../../api/types';
 import { useT } from '../../i18n/i18n';
 import { ProgressBar } from '../../ui/ProgressBar';
-
-/** Local editing state that follows the server value when it changes (React: adjust state on prop change). */
-function useSynced<T>(value: T): [T, (next: T) => void] {
-  const [state, setState] = useState(value);
-  const [previous, setPrevious] = useState(value);
-  if (value !== previous) {
-    setPrevious(value);
-    setState(value);
-  }
-  return [state, setState];
-}
 
 const EFFORTS: Effort[] = ['low', 'medium', 'high'];
 

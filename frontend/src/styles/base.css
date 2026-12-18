@@ -82,3 +82,14 @@ input, select, textarea { padding: 6px 8px; border: 1px solid var(--border); bor
 .node-card-actions { display: flex; flex-wrap: wrap; gap: var(--space); margin-top: calc(var(--space) * 2); }
 .effort-picker { display: flex; gap: calc(var(--space) * 2); }
 .checkbox { display: flex; gap: var(--space); align-items: center; }
+
+.title-field { flex: 1; margin: 0; }
+.title-field input { width: 100%; font: inherit; font-size: 1.2rem; font-weight: 600; border-color: transparent; background: transparent; }
+.title-field input:hover, .title-field input:focus { border-color: var(--border); background: var(--surface); }
+.unsaved { color: var(--warn); white-space: nowrap; }
+.unsaved::before { content: "● " / ""; }
+.marker { justify-self: start; font-size: 11px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); }
+.plan-node.has-marker { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.plan-node.is-ghost { border-style: dashed; opacity: 0.6; }
+.plan-node.is-ghost .marker { border-color: var(--danger); color: var(--danger); }
+.plan-node-buttons { display: flex; gap: 4px; }

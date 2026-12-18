@@ -28,3 +28,8 @@ export const TRAINING_PLAN = [
   },
   { op: 'add_node', node: { id: 'n5', title: 'Race', effort: 'high', depends_on: ['n2'] } },
 ];
+
+export async function projectFile(request: APIRequestContext, id: string): Promise<string> {
+  const settings = await (await request.get('/api/settings')).json();
+  return `${settings.projects_dir.value}/${id}.json`;
+}

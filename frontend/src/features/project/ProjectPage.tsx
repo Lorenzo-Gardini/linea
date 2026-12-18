@@ -6,6 +6,9 @@ import { useT } from '../../i18n/i18n';
 import { ChoiceDialog } from '../../ui/ChoiceDialog';
 import { errorText } from '../../ui/errors';
 import { Link } from '../../ui/Link';
+import { navigate, setLeaveGuard } from '../../router';
+import { useSynced } from '../../ui/useSynced';
+import { ProjectDetails } from './ProjectDetails';
 import { ProgressBar } from '../../ui/ProgressBar';
 import { Graph, type GraphActions } from './Graph';
 import { NodeCard } from './NodeCard';
@@ -22,6 +25,7 @@ function withTransition(update: () => void, after: () => void) {
 }
 
 type PendingDelete = { id: string; kind: 'composite' | 'completed' } | null;
+type Ask = 'discard' | 'conflict' | 'leave' | null;
 
 export function ProjectPage({ id }: { id: string }) {
   const t = useT();
@@ -29,6 +33,10 @@ export function ProjectPage({ id }: { id: string }) {
   const [zoom, setZoom] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<PendingDelete>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [ask, setAsk] = useState<Ask>(null);
+  const leaving = useRef<((leave: boolean) => void) | null>(null);
+  const [title, setTitle] = useSynced(view?.project.title ?? '');
   const current = useRef<HTMLElement>(null);
   const latest = useRef(view);
   useEffect(() => {
@@ -36,6 +44,55 @@ export function ProjectPage({ id }: { id: string }) {
   }, [view]);
 
   const apply = useCallback((operations: Operation[]) => store.apply(operations), [store]);
+
+  const save = useCallback(
+    async (force = false) => {
+      const ok = await store.save(force);
+      if (!ok && store.getSnapshot().error?.code === 'revision_conflict') {
+        store.clearError();
+        setAsk('conflict');
+      }
+      return ok;
+    },
+    [store],
+  );
+
+  const discard = useCallback(async () => {
+    if ((await store.discard()) === 'abandoned') void navigate('/', { force: true });
+  }, [store]);
+
+  const dirty = view?.dirty ?? false;
+  useEffect(() => {
+    if (!dirty) return;
+    // in-app navigation asks first (UC10 AC2); closing the tab gets the browser's own prompt
+    setLeaveGuard(
+      () =>
+        new Promise<boolean>((resolve) => {
+          leaving.current = resolve;
+          setAsk('leave');
+        }),
+    );
+    const onUnload = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', onUnload);
+    return () => {
+      setLeaveGuard(null);
+      window.removeEventListener('beforeunload', onUnload);
+    };
+  }, [dirty]);
+
+  async function answer(value: string) {
+    setAsk(null);
+    if (ask === 'discard' && value === 'discard') await discard();
+    if (ask === 'conflict' && value === 'overwrite') await save(true);
+    if (ask === 'conflict' && value === 'reload') await store.discard();
+    if (ask === 'leave') {
+      let leave = value === 'leave';
+      if (value === 'save') leave = await save();
+      if (leave && value === 'leave' && view?.base_revision === 0) await store.discard(); // never saved
+      leaving.current?.(leave);
+      leaving.current = null;
+    }
+  }
 
   const zoomTo = useCallback((target: string | null) => {
     withTransition(
@@ -70,7 +127,10 @@ export function ProjectPage({ id }: { id: string }) {
   const actions: GraphActions = useMemo(
     () => ({
       onZoom: zoomTo,
-      onOpen: setOpenId,
+      onOpen: (nodeId) => {
+        setDetailsOpen(false);
+        setOpenId(nodeId);
+      },
       onToggle: (nodeId) => {
         const node = latest.current?.project.nodes.find((n) => n.id === nodeId);
         if (node) void apply([{ op: 'set_completed', id: nodeId, completed: !node.completed }]);
@@ -88,14 +148,20 @@ export function ProjectPage({ id }: { id: string }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() === 's' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        void save();
+        return;
+      }
       // a modal dialog handles its own Esc
       if (e.key !== 'Escape' || document.querySelector('dialog:modal')) return;
       if (openId !== null) setOpenId(null);
+      else if (detailsOpen) setDetailsOpen(false);
       else if (zoom !== null) zoomTo(null);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [zoom, openId, zoomTo]);
+  }, [zoom, openId, detailsOpen, zoomTo, save]);
 
   if (!view) {
     return (
@@ -130,8 +196,39 @@ export function ProjectPage({ id }: { id: string }) {
     <div className="project-layout">
       <header className="project-header">
         <Link to="/">← {t('app.home')}</Link>
-        <h1>{project.title}</h1>
+        <h1 className="title-field">
+          <input
+            aria-label={t('project.title')}
+            value={title}
+            required
+            onChange={(e) => setTitle(e.target.value)}
+            onBlur={() => {
+              const value = title.trim();
+              if (value && value !== project.title) {
+                void apply([{ op: 'update_project', changes: { title: value } }]);
+              } else setTitle(project.title);
+            }}
+          />
+        </h1>
+        <button
+          type="button"
+          onClick={() => {
+            setOpenId(null);
+            setDetailsOpen(true);
+          }}
+        >
+          {t('project.details')}
+        </button>
         <ProgressBar progress={view.progress} label={t('progress.label')} />
+        {view.dirty && (
+          <span className="unsaved">{t('draft.unsaved')}</span>
+        )}
+        <button type="button" disabled={!view.dirty} onClick={() => setAsk('discard')}>
+          {t('draft.discard')}
+        </button>
+        <button type="button" disabled={!view.dirty} onClick={() => void save()}>
+          {t('action.save')}
+        </button>
       </header>
       <nav aria-label={t('graph.breadcrumb')} className="breadcrumb">
         <ol>
@@ -199,6 +296,44 @@ export function ProjectPage({ id }: { id: string }) {
           }}
         />
       )}
+      {detailsOpen && (
+        <ProjectDetails project={project} apply={apply} onClose={() => setDetailsOpen(false)} />
+      )}
+      <ChoiceDialog
+        open={ask === 'discard'}
+        title={t('draft.discard_title')}
+        choices={[
+          { value: 'cancel', label: t('action.cancel') },
+          { value: 'discard', label: t('draft.discard'), danger: true },
+        ]}
+        onClose={(value) => void answer(value)}
+      >
+        <p>{t(view.base_revision === 0 ? 'draft.discard_new_body' : 'draft.discard_body')}</p>
+      </ChoiceDialog>
+      <ChoiceDialog
+        open={ask === 'conflict'}
+        title={t('draft.conflict_title')}
+        choices={[
+          { value: 'cancel', label: t('action.cancel') },
+          { value: 'reload', label: t('draft.reload') },
+          { value: 'overwrite', label: t('draft.overwrite'), danger: true },
+        ]}
+        onClose={(value) => void answer(value)}
+      >
+        <p>{t('draft.conflict_body')}</p>
+      </ChoiceDialog>
+      <ChoiceDialog
+        open={ask === 'leave'}
+        title={t('draft.leave_title')}
+        choices={[
+          { value: 'stay', label: t('draft.stay') },
+          { value: 'leave', label: t('draft.leave'), danger: true },
+          { value: 'save', label: t('draft.save_and_leave') },
+        ]}
+        onClose={(value) => void answer(value)}
+      >
+        <p>{t(view.base_revision === 0 ? 'draft.leave_new_body' : 'draft.leave_body')}</p>
+      </ChoiceDialog>
       <ChoiceDialog
         open={pendingDelete !== null}
         title={t(pendingDelete?.kind === 'completed' ? 'delete.completed_title' : 'delete.composite_title')}

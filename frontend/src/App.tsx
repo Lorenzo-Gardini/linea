@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Home } from './features/home/Home';
+import { ProjectPage } from './features/project/ProjectPage';
 import { Onboarding } from './features/onboarding/Onboarding';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { I18nProvider, pickLanguage, useT } from './i18n/i18n';
@@ -23,7 +24,7 @@ function Screens() {
     case 'settings':
       return <SettingsPage />;
     case 'project':
-      return <main className="page"><p>{t('app.loading')}</p></main>;
+      return <ProjectPage key={route.id} id={route.id} />;
     case 'not_found':
       return <main className="page"><p>{t('app.not_found')}</p></main>;
   }

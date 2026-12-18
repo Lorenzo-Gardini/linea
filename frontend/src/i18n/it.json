@@ -52,5 +52,18 @@
   "home.ready_count": "{count} pronte",
   "home.unreadable": "Il file di questo progetto non si può leggere: {error}",
   "home.actions_for": "Azioni per {title}",
-  "project.default_title": "Nuovo progetto"
+  "project.default_title": "Nuovo progetto",
+  "effort.title": "Impegno",
+  "effort.low": "Basso",
+  "effort.medium": "Medio",
+  "effort.high": "Alto",
+  "status.completed": "Completata",
+  "status.ready": "Pronta",
+  "status.waiting": "In attesa",
+  "graph.open": "Apri {title}",
+  "graph.zoom_in": "Apri",
+  "graph.breadcrumb": "Percorso",
+  "graph.canvas": "Piano",
+  "graph.empty": "Ancora nessuna attività.",
+  "node.not_verifiable": "Non ancora verificabile"
 }

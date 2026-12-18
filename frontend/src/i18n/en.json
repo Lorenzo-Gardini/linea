@@ -52,5 +52,18 @@
   "home.ready_count": "{count} ready",
   "home.unreadable": "This project file cannot be read: {error}",
   "home.actions_for": "Actions for {title}",
-  "project.default_title": "New project"
+  "project.default_title": "New project",
+  "effort.title": "Effort",
+  "effort.low": "Low",
+  "effort.medium": "Medium",
+  "effort.high": "High",
+  "status.completed": "Completed",
+  "status.ready": "Ready",
+  "status.waiting": "Waiting",
+  "graph.open": "Open {title}",
+  "graph.zoom_in": "Open",
+  "graph.breadcrumb": "Breadcrumb",
+  "graph.canvas": "Plan",
+  "graph.empty": "No activities yet.",
+  "node.not_verifiable": "Not verifiable yet"
 }

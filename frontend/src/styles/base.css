@@ -93,3 +93,18 @@ input, select, textarea { padding: 6px 8px; border: 1px solid var(--border); bor
 .plan-node.is-ghost { border-style: dashed; opacity: 0.6; }
 .plan-node.is-ghost .marker { border-color: var(--danger); color: var(--danger); }
 .plan-node-buttons { display: flex; gap: 4px; }
+
+.project-body { display: flex; flex: 1; min-height: 0; }
+.chat { display: flex; flex-direction: column; width: 22rem; border-left: 1px solid var(--border); background: var(--surface); }
+.chat.is-collapsed { width: auto; }
+.chat-toggle { margin: var(--space); align-self: flex-start; }
+.chat-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.chat-body[hidden] { display: none; }
+.chat-messages { flex: 1; overflow: auto; list-style: none; margin: 0; padding: var(--space); display: grid; gap: var(--space); align-content: start; }
+.chat-message { padding: var(--space); border-radius: var(--radius); white-space: pre-wrap; }
+.chat-message.from-user { background: var(--bg); justify-self: end; max-width: 85%; }
+.chat-message.from-assistant { border: 1px solid var(--border); }
+.chat-summary { margin: 4px 0 0; color: var(--muted); font-size: 0.9em; }
+.chat-thinking { display: flex; gap: var(--space); align-items: center; color: var(--muted); }
+.chat-form { display: grid; gap: 4px; padding: var(--space); border-top: 1px solid var(--border); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

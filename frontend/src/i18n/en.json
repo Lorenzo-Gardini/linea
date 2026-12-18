@@ -126,5 +126,20 @@
   "draft.leave": "Leave",
   "draft.save_and_leave": "Save and leave",
   "error.revision_conflict": "This project changed on disk.",
-  "error.not_found": "This project does not exist."
+  "error.not_found": "This project does not exist.",
+  "chat.title": "Chat",
+  "chat.hide": "Hide chat",
+  "chat.show": "Show chat",
+  "chat.message": "Message",
+  "chat.placeholder": "Describe your goal or ask for a change… (Enter sends, Shift+Enter for a new line)",
+  "chat.send": "Send",
+  "chat.thinking": "Thinking…",
+  "chat.role_user": "You",
+  "chat.role_assistant": "Assistant",
+  "chat.summary_added": "+{count} added",
+  "chat.summary_modified": "{count} modified",
+  "chat.summary_deleted": "{count} deleted",
+  "error.llm_not_configured": "No assistant is configured yet.",
+  "error.llm_invalid": "{message}",
+  "error.llm_error": "The assistant is not available: {message}"
 }

@@ -20,6 +20,7 @@ from langchain_core.messages import HumanMessage
 from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from planner.adapters.config.store import JsonSettingsStore, SettingsError
 from planner.adapters.drafts_memory import InMemoryDraftStore
@@ -87,6 +88,26 @@ def _error(status: int, code: str, message: str, **extra: Any) -> JSONResponse:
     return JSONResponse({"error": body}, status_code=status)
 
 
+class RequireCustomHeader:
+    """A custom header forces a CORS preflight, which this server never approves, so web pages
+    in the user's browser cannot change anything here (ADR-0010). Plain ASGI rather than
+    BaseHTTPMiddleware, which wraps `receive` and hides client disconnects from the chat route."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if (
+            scope["type"] == "http"
+            and scope["path"].startswith("/api")
+            and scope["method"] not in SAFE_METHODS
+            and dict(scope["headers"]).get(b"x-planner") != b"1"
+        ):
+            await _error(403, "forbidden", "missing X-Planner header")(scope, receive, send)
+            return
+        await self.app(scope, receive, send)
+
+
 def _utc_now() -> datetime:
     return datetime.now(UTC)
 
@@ -113,18 +134,7 @@ def create_app(
 
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(allowed_hosts))
 
-    @app.middleware("http")
-    async def require_custom_header(request: Request, call_next: Any) -> Response:
-        # A custom header forces a CORS preflight, which this server never approves,
-        # so web pages in the user's browser cannot change anything here.
-        if (
-            request.url.path.startswith("/api")
-            and request.method not in SAFE_METHODS
-            and request.headers.get("x-planner") != "1"
-        ):
-            return _error(403, "forbidden", "missing X-Planner header")
-        response: Response = await call_next(request)
-        return response
+    app.add_middleware(RequireCustomHeader)
 
     def service() -> ProjectService:
         folder = settings_store.load().projects_dir.value
@@ -254,9 +264,17 @@ def create_app(
     async def change_project(project_id: UUID, body: ChangeRequest) -> ProjectView:
         return service().apply_changes(project_id, body.operations)
 
-    @app.post("/api/projects/{project_id}/chat")
-    async def chat(project_id: UUID, body: ChatRequest) -> ChatResult:
-        return await chat_service().send(project_id, body.message)
+    @app.post("/api/projects/{project_id}/chat", response_model=None)
+    async def chat(project_id: UUID, body: ChatRequest, request: Request) -> ChatResult | Response:
+        # the UI's Cancel closes the request: stop waiting for the model, apply nothing
+        task = asyncio.ensure_future(chat_service().send(project_id, body.message))
+        while not task.done():
+            await asyncio.wait({task}, timeout=0.5)
+            if not task.done() and await request.is_disconnected():
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+                return Response(status_code=499)
+        return task.result()
 
     @app.post("/api/projects/{project_id}/save")
     async def save_project(project_id: UUID, body: SaveRequest | None = None) -> ProjectView:

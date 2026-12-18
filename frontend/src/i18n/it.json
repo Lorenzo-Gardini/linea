@@ -126,5 +126,20 @@
   "draft.leave": "Esci",
   "draft.save_and_leave": "Salva ed esci",
   "error.revision_conflict": "Questo progetto è cambiato sul disco.",
-  "error.not_found": "Questo progetto non esiste."
+  "error.not_found": "Questo progetto non esiste.",
+  "chat.title": "Chat",
+  "chat.hide": "Nascondi chat",
+  "chat.show": "Mostra chat",
+  "chat.message": "Messaggio",
+  "chat.placeholder": "Descrivi il tuo obiettivo o chiedi una modifica… (Invio invia, Maiusc+Invio va a capo)",
+  "chat.send": "Invia",
+  "chat.thinking": "Sto pensando…",
+  "chat.role_user": "Tu",
+  "chat.role_assistant": "Assistente",
+  "chat.summary_added": "+{count} aggiunte",
+  "chat.summary_modified": "{count} modificate",
+  "chat.summary_deleted": "{count} eliminate",
+  "error.llm_not_configured": "Nessun assistente è ancora configurato.",
+  "error.llm_invalid": "{message}",
+  "error.llm_error": "L'assistente non è disponibile: {message}"
 }

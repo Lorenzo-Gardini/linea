@@ -11,6 +11,7 @@ import { useSynced } from '../../ui/useSynced';
 import { ProjectDetails } from './ProjectDetails';
 import { ProgressBar } from '../../ui/ProgressBar';
 import { Graph, type GraphActions } from './Graph';
+import { ChatPanel } from './ChatPanel';
 import { NodeCard } from './NodeCard';
 
 /** Zoom with a view transition when available, instantly under reduced motion (N9). */
@@ -265,6 +266,7 @@ export function ProjectPage({ id }: { id: string }) {
           </button>
         </div>
       )}
+      <div className="project-body">
       <section className="canvas" aria-label={t('graph.canvas')}>
         {levelEmpty ? (
           <div className="empty-level">
@@ -277,6 +279,8 @@ export function ProjectPage({ id }: { id: string }) {
           <Graph key={zoom ?? 'root'} view={view} parent={zoom} actions={actions} />
         )}
       </section>
+      <ChatPanel view={view} store={store} />
+      </div>
       {opened && openedInfo && (
         <NodeCard
           key={opened.id}

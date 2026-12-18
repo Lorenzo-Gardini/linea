@@ -133,3 +133,79 @@ def test_google_gets_simple_unions(tmp_path, folder):
     assert client.post(f"/api/projects/{pid}/chat", json={"message": "hi"}).status_code == 200
     items = model.bound_tools[0]["function"]["parameters"]["properties"]["operations"]["items"]
     assert "anyOf" not in items
+
+
+def test_fake_llm_script_spans_requests(tmp_path, folder, monkeypatch):
+    import json
+
+    script = tmp_path / "script.json"
+    script.write_text(
+        json.dumps([{"message": "first", "operations": []}, {"message": "second"}]),
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("PLANNER_FAKE_LLM", str(script))
+    store = JsonSettingsStore(tmp_path / "s.json", {}, CliOverrides())
+    store.save(Settings(projects_dir=str(folder)))
+    client = TestClient(
+        create_app(store, static_dir=tmp_path / "none"),
+        base_url="http://127.0.0.1",
+        headers=HEADERS,
+    )
+    pid = new_project(client)
+    replies = [client.post(f"/api/projects/{pid}/chat", json={"message": m}).json() for m in "ab"]
+    assert [r["reply"] for r in replies] == ["first", "second"]
+
+
+def test_chat_is_cancelled_when_the_client_disconnects(tmp_path, folder):
+    import asyncio
+    import json
+
+    slow = ScriptedChatModel(responses=[respond_call("late", [ADD])], delays=[5])
+    client = chat_client(tmp_path, folder, lambda s: slow)
+    pid = new_project(client)
+    app = client.app
+
+    async def run() -> list[dict]:
+        incoming = [{"type": "http.request", "body": json.dumps({"message": "hi"}).encode()}]
+
+        started = asyncio.get_running_loop().time()
+
+        async def receive() -> dict:
+            if incoming:
+                return incoming.pop(0)
+            if asyncio.get_running_loop().time() - started > 0.2:
+                return {"type": "http.disconnect"}  # the UI's Cancel closed the connection
+            await asyncio.sleep(3600)  # like uvicorn: nothing until the client goes away
+            return {"type": "http.disconnect"}
+
+        sent: list[dict] = []
+
+        async def send(message: dict) -> None:
+            sent.append(message)
+
+        scope = {
+            "type": "http",
+            "asgi": {"version": "3.0"},
+            "http_version": "1.1",
+            "method": "POST",
+            "scheme": "http",
+            "path": f"/api/projects/{pid}/chat",
+            "raw_path": f"/api/projects/{pid}/chat".encode(),
+            "root_path": "",
+            "query_string": b"",
+            "headers": [
+                (b"host", b"127.0.0.1"),
+                (b"x-planner", b"1"),
+                (b"content-type", b"application/json"),
+            ],
+            "client": ("127.0.0.1", 50000),
+            "server": ("127.0.0.1", 80),
+        }
+        await asyncio.wait_for(app(scope, receive, send), 3)
+        return sent
+
+    sent = asyncio.run(run())
+    assert sent[0]["status"] == 499
+    project = client.get(f"/api/projects/{pid}").json()["project"]
+    assert project["nodes"] == []
+    assert [m["content"] for m in project["chat"]] == ["hi"]

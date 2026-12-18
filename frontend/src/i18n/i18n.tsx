@@ -1,5 +1,5 @@
 // Minimal in-house i18n (ADR-0002, N10): JSON dictionaries, English fallback.
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, type ReactNode } from 'react';
 import en from './en.json';
 import it from './it.json';
 
@@ -33,5 +33,6 @@ export function useLanguage(): Language {
 
 export function useT() {
   const language = useLanguage();
-  return (key: string, params?: Params) => translate(language, key, params);
+  // stable per language: components use it in effect dependencies
+  return useCallback((key: string, params?: Params) => translate(language, key, params), [language]);
 }

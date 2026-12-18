@@ -165,3 +165,26 @@ def test_save_during_thinking_keeps_the_reply(tmp_path, drafts, projects):
     assert "n2" in result.view.nodes
     assert [m.content for m in result.view.project.chat] == ["more", "ok"]
     assert result.view.base_revision == 2
+
+
+def test_cancelled_send_keeps_message_and_plan(tmp_path, drafts, projects):
+    pid = saved_project(projects, add("n1"))
+
+    class Forever(StubPlanner):
+        async def respond(self, project, history, user_message, validate):
+            await asyncio.Event().wait()
+            raise AssertionError("unreachable")
+
+    async def run():
+        task = asyncio.create_task(
+            chat(tmp_path, drafts, Forever(PlannerError("x"))).send(pid, "hi")
+        )
+        await asyncio.sleep(0.01)
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+
+    asyncio.run(run())
+    view = projects.view(pid)
+    assert [m.content for m in view.project.chat] == ["hi"]
+    assert list(view.nodes) == ["n1"]

@@ -53,3 +53,12 @@ test('newest project comes first', async ({ page, request }) => {
     titles.findIndex((t) => t.includes(older)),
   );
 });
+
+test('the home loads the project list once', async ({ page }) => {
+  let calls = 0;
+  page.on('request', (r) => r.url().endsWith('/api/projects') && r.method() === 'GET' && calls++);
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'New project' })).toBeVisible();
+  await page.waitForTimeout(1000);
+  expect(calls).toBe(1);
+});

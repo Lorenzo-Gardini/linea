@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
-const server = (port: number, mode: 'fresh' | 'ready') => ({
-  command: `node e2e/serve.mjs ${port} ${mode}`,
+const server = (port: number, mode: 'fresh' | 'ready', script = '') => ({
+  command: `node e2e/serve.mjs ${port} ${mode} ${script}`.trim(),
   url: `http://127.0.0.1:${port}/api/settings`,
   reuseExistingServer: false,
   timeout: 30_000,
@@ -15,7 +15,17 @@ export default defineConfig({
   projects: [
     // onboarding needs a server with no projects folder; everything else shares one with a folder
     { name: 'fresh', testMatch: /onboarding\.spec\.ts/, use: { baseURL: 'http://127.0.0.1:8801' } },
-    { name: 'ready', testIgnore: /onboarding\.spec\.ts/, use: { baseURL: 'http://127.0.0.1:8802' } },
+    // chat specs consume one scripted LLM conversation in order, on their own server
+    { name: 'chat', testMatch: /(chat|flows)\.spec\.ts/, use: { baseURL: 'http://127.0.0.1:8803' } },
+    {
+      name: 'ready',
+      testIgnore: /(onboarding|chat|flows)\.spec\.ts/,
+      use: { baseURL: 'http://127.0.0.1:8802' },
+    },
   ],
-  webServer: [server(8801, 'fresh'), server(8802, 'ready')],
+  webServer: [
+    server(8801, 'fresh'),
+    server(8802, 'ready'),
+    server(8803, 'ready', 'e2e/llm-chat.json'),
+  ],
 });

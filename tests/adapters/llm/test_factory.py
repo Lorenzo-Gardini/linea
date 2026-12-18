@@ -83,3 +83,15 @@ def test_scripted_model_records_and_replays() -> None:
     assert model.received[1][0].content == "b"
     third = asyncio.run(model.ainvoke([HumanMessage("c")]))
     assert third.content == "(no more scripted replies)"
+
+
+def test_scripted_delay_is_awaited(tmp_path: Path) -> None:
+    import time
+
+    script = tmp_path / "slow.json"
+    script.write_text(json.dumps([{"message": "late", "delay_seconds": 0.2}]), encoding="utf-8")
+    model = ScriptedChatModel.from_file(script)
+    started = time.monotonic()
+    reply = asyncio.run(model.ainvoke([HumanMessage("x")]))
+    assert time.monotonic() - started >= 0.2
+    assert reply.tool_calls[0]["args"]["message"] == "late"

@@ -1,11 +1,12 @@
 """A chat model that replays scripted replies: for tests and end-to-end runs (PLANNER_FAKE_LLM)."""
 
+import asyncio
 import json
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Self
 
-from langchain_core.callbacks import CallbackManagerForLLMRun
+from langchain_core.callbacks import AsyncCallbackManagerForLLMRun, CallbackManagerForLLMRun
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
@@ -29,6 +30,7 @@ def respond_call(message: str, operations: list[Any], call_id: str = "call_1") -
 
 class ScriptedChatModel(BaseChatModel):
     responses: list[AIMessage]
+    delays: list[float] = Field(default_factory=list)  # seconds before each reply (e2e "thinking")
     received: list[list[BaseMessage]] = Field(default_factory=list)
     bound_tools: list[Any] = Field(default_factory=list)
     bind_kwargs: dict[str, Any] = Field(default_factory=dict)
@@ -46,13 +48,26 @@ class ScriptedChatModel(BaseChatModel):
                 if "text" in e
                 else respond_call(e["message"], e.get("operations", []), f"call_{i}")
                 for i, e in enumerate(entries)
-            ]
+            ],
+            delays=[float(e.get("delay_seconds", 0)) for e in entries],
         )
 
     def bind_tools(self, tools: Sequence[Any], **kwargs: Any) -> Any:
         self.bound_tools = list(tools)
         self.bind_kwargs = kwargs
         return self
+
+    async def _agenerate(
+        self,
+        messages: list[BaseMessage],
+        stop: list[str] | None = None,
+        run_manager: AsyncCallbackManagerForLLMRun | None = None,
+        **kwargs: Any,
+    ) -> ChatResult:
+        delay = self.delays.pop(0) if self.delays else 0.0
+        if delay:
+            await asyncio.sleep(delay)
+        return self._generate(messages, stop, None, **kwargs)
 
     def _generate(
         self,

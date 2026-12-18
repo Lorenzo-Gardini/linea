@@ -67,8 +67,9 @@ Example node:
 
 `done_when` is **not** a hard invariant (a user may add a node by hand and fill it later). An activity with an empty
 `done_when` is flagged in the UI as "not verifiable yet". The LLM response schema requires it for every activity it creates
-([09](09-llm-integration.md)), and `apply_change_set` with origin `llm` rejects an `add_node` with a blank `done_when`
-(`invalid_value`).
+([09](09-llm-integration.md)), and `apply_change_set` with origin `llm` rejects an `add_node` with a blank `done_when`, or an `update_node` that
+blanks it (`invalid_value`). Collections (`nodes`, `depends_on`, `chat`) are immutable tuples; a deadline is only a
+date (`YYYY-MM-DD`, no numbers or date-times) and `completed` only a JSON boolean.
 
 ## Derived values (never stored)
 

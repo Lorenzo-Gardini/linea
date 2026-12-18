@@ -4,7 +4,7 @@ from collections.abc import Mapping, Sequence
 from enum import StrEnum
 from typing import Annotated, Any, Literal, assert_never
 
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, TypeAdapter, ValidationError
 
 from planner.domain.errors import DomainError, ErrorCode
 from planner.domain.invariants import check_invariants
@@ -87,7 +87,7 @@ class SetCompleted(BaseModel):
     model_config = _FROZEN
     op: Literal["set_completed"]
     id: NodeId
-    completed: bool
+    completed: StrictBool
 
 
 Operation = Annotated[
@@ -200,6 +200,12 @@ def _apply(work: _Work, op: Operation, origin: Origin) -> None:
             work.nodes[new.id] = Node.model_validate({**new.model_dump(), "completed": False})
             work.seq = number + 1
         case UpdateNode(id=node_id, changes=changes):
+            if (
+                origin is Origin.LLM
+                and "done_when" in changes.model_fields_set
+                and not (changes.done_when or "").strip()
+            ):
+                raise DomainError(ErrorCode.INVALID_VALUE, f"{node_id} needs a done_when")
             work.replace(work.get(node_id), **changes.model_dump(include=changes.model_fields_set))
         case UpdateProject(changes=changes):
             updates = changes.model_dump(include=changes.model_fields_set)

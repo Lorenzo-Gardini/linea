@@ -18,8 +18,8 @@ def test_move_removes_dependencies_with_former_siblings_both_directions():
     p0 = project(node("n1"), node("n2", deps=["n1"]), node("n3", deps=["n2"]), node("n4"))
     p = apply_change_set(p0, [move("n2", "n4")], Origin.LLM)
     assert p.node("n2").parent_id == "n4"
-    assert p.node("n2").depends_on == []
-    assert p.node("n3").depends_on == []
+    assert p.node("n2").depends_on == ()
+    assert p.node("n3").depends_on == ()
 
 
 def test_move_preserves_completion_and_promotes_target():
@@ -66,14 +66,14 @@ def test_move_to_unknown_parent_rejected():
 def test_move_to_same_parent_keeps_dependencies():
     p0 = project(node("n1"), node("n2", "n1"), node("n3", "n1", deps=["n2"]))
     p = apply_change_set(p0, [move("n3", "n1")], Origin.LLM)
-    assert p.node("n3").depends_on == ["n2"]
+    assert p.node("n3").depends_on == ("n2",)
 
 
 def test_delete_composite_cascades_and_cleans_dependencies():
     p0 = project(node("n1"), node("n2", "n1"), node("n3", "n1"), node("n4", deps=["n1"]))
     p = apply_change_set(p0, [delete("n1")], Origin.LLM)
     assert [n.id for n in p.nodes] == ["n4"]
-    assert p.node("n4").depends_on == []
+    assert p.node("n4").depends_on == ()
     assert p.next_node_seq == p0.next_node_seq
 
 

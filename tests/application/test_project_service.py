@@ -56,7 +56,7 @@ def test_invalid_change_keeps_draft(svc):
     pid = svc.create("P").project.id
     with pytest.raises(DomainError):
         svc.apply_changes(pid, [{"op": "delete_node", "id": "n9"}])
-    assert svc.view(pid).project.nodes == []
+    assert svc.view(pid).project.nodes == ()
 
 
 def test_user_can_complete(svc):

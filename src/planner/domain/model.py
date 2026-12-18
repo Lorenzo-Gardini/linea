@@ -7,8 +7,10 @@ from pydantic import (
     AfterValidator,
     AwareDatetime,
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     Field,
+    StrictBool,
     StringConstraints,
     ValidationError,
 )
@@ -21,6 +23,19 @@ def _not_blank(value: str) -> str:
         raise ValueError("must not be blank")
     return value
 
+
+def _iso_date(value: object) -> object:
+    """A date or an ISO `YYYY-MM-DD` string; no numbers, no datetimes (they hide a time zone)."""
+    if isinstance(value, dt.datetime):
+        raise ValueError("expected a date (YYYY-MM-DD), not a date-time")
+    if isinstance(value, dt.date):
+        return value
+    if isinstance(value, str) and len(value) == 10 and value[4] == value[7] == "-":
+        return value
+    raise ValueError("expected a date as YYYY-MM-DD")
+
+
+IsoDate = Annotated[dt.date, BeforeValidator(_iso_date)]
 
 NodeId = Annotated[str, StringConstraints(pattern=r"^n[1-9][0-9]*$")]
 Title = Annotated[str, AfterValidator(_not_blank)]
@@ -42,7 +57,7 @@ class TimingNone(BaseModel):
 class TimingDeadline(BaseModel):
     model_config = _FROZEN
     kind: Literal["deadline"] = "deadline"
-    date: dt.date
+    date: IsoDate
 
 
 class TimingCadence(BaseModel):
@@ -66,11 +81,11 @@ class NewNode(BaseModel):
     relevance: str = ""
     effort: Effort = Effort.MEDIUM
     timing: Timing = TimingNone()
-    depends_on: list[NodeId] = []
+    depends_on: tuple[NodeId, ...] = ()
 
 
 class Node(NewNode):
-    completed: bool = False
+    completed: StrictBool = False
 
 
 class Role(StrEnum):
@@ -93,12 +108,12 @@ class Project(BaseModel):
     title: Title
     goal: str = ""
     context: str = ""
-    nodes: list[Node] = []
+    nodes: tuple[Node, ...] = ()
     next_node_seq: Annotated[int, Field(ge=1)] = 1
     revision: Annotated[int, Field(ge=0)] = 0
     created_at: AwareDatetime
     updated_at: AwareDatetime
-    chat: list[ChatMessage] = []
+    chat: tuple[ChatMessage, ...] = ()
 
     def node(self, node_id: str) -> Node:
         for n in self.nodes:

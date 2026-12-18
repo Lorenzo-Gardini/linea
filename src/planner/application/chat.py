@@ -56,7 +56,7 @@ class ChatService:
         draft = self._projects.draft_or_saved(project_id)
         history = list(draft.project.chat)
         asked = ChatMessage(role=Role.USER, content=message, created_at=self._clock())
-        snapshot = draft.project.model_copy(update={"chat": [*history, asked]})
+        snapshot = draft.project.model_copy(update={"chat": (*history, asked)})
         # stored before the await: the user message stays even if the assistant fails
         self._drafts.put(Draft(snapshot, draft.base_revision))
 
@@ -78,7 +78,7 @@ class ChatService:
                 "thinking; ask again"
             ) from e
         answered = ChatMessage(role=Role.ASSISTANT, content=reply.message, created_at=self._clock())
-        final = changed.model_copy(update={"chat": [*current.project.chat, answered]})
+        final = changed.model_copy(update={"chat": (*current.project.chat, answered)})
         self._drafts.put(Draft(final, current.base_revision))
         markers = list(change_markers(changed, current.project).values())
         summary = ChangeSummary(

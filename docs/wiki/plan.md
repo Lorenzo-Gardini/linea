@@ -89,10 +89,10 @@ the commit. Remove nothing: ticked items are the record.
 
 - [x] `new_project("   ")` raised a pydantic `ValidationError` instead of `DomainError(invalid_value)` — closed in phase 3
       (it surfaced as an HTTP 500 on `POST /api/projects`).
-- [ ] Frozen models keep mutable list fields (`nodes`, `depends_on`, `chat`): an outside caller can append and bypass the
-      invariants. Fix: `tuple[...]` fields.
-- [ ] `parse_operations` coerces loosely: deadline `0` → 1970-01-01, a datetime string accepted as a date, `"yes"` as `true`
-      for `completed`. Fix: strict date/bool types in operation models.
+- [x] Frozen models keep mutable list fields (`nodes`, `depends_on`, `chat`): an outside caller can append and bypass the
+      invariants. Fix: `tuple[...]` fields. — closed in open-points (2026-12-18)
+- [x] `parse_operations` coerces loosely: deadline `0` → 1970-01-01, a datetime string accepted as a date, `"yes"` as `true`
+      for `completed`. Fix: strict date/bool types in operation models. — closed in open-points (2026-12-18)
 - [x] Derived values could recurse forever on a project that skipped `check_invariants` — closed in phase 2: the loader
       (`load_project`) always runs `check_invariants`.
 - [x] Naive datetimes accepted — closed in phase 2: `AwareDatetime` in the domain.
@@ -126,8 +126,8 @@ the commit. Remove nothing: ticked items are the record.
 
 **From phase 4 (LLM)**
 
-- [ ] An LLM `update_node` can set `done_when` to `""` (only `add_node` is checked for origin `llm`). Fix: same check in
-      the `UpdateNode` branch.
+- [x] An LLM `update_node` can set `done_when` to `""` (only `add_node` is checked for origin `llm`). Fix: same check in
+      the `UpdateNode` branch. — closed in open-points (2026-12-18)
 - [x] `PLANNER_FAKE_LLM` reloads the script on every request, so a multi-turn end-to-end script restarts at its first
       entry — closed in phase 5: one scripted model per script path for the process.
 - [ ] The INFO log of an assistant call has model class and duration but not the attempt number promised by wiki 09.

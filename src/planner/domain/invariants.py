@@ -1,3 +1,5 @@
+from collections.abc import Sequence
+
 from planner.domain.errors import DomainError, ErrorCode
 from planner.domain.model import Node, Project
 
@@ -50,7 +52,7 @@ def check_invariants(project: Project) -> None:
     _check_acyclic(project.nodes)
 
 
-def _check_acyclic(nodes: list[Node]) -> None:
+def _check_acyclic(nodes: Sequence[Node]) -> None:
     # Dependencies are sibling-only (checked above), so one DFS over all nodes covers every level.
     deps = {n.id: n.depends_on for n in nodes}
     done: set[str] = set()

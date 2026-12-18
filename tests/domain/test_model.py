@@ -32,7 +32,7 @@ def test_defaults():
     assert n.effort is Effort.MEDIUM
     assert n.timing == TimingNone()
     assert n.completed is False
-    assert n.depends_on == []
+    assert n.depends_on == ()
 
 
 def test_timing_variants_parse():

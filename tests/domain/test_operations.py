@@ -41,7 +41,7 @@ def test_add_node_duplicate_id_in_same_set_rejected():
 def test_later_op_can_reference_node_added_earlier_in_same_set():
     ops = [add("n2"), AddDependency(op="add_dependency", id="n2", depends_on="n1")]
     p = apply_change_set(project(node("n1")), ops, Origin.LLM)
-    assert p.node("n2").depends_on == ["n1"]
+    assert p.node("n2").depends_on == ("n1",)
 
 
 def test_adding_child_promotes_completed_activity_and_resets_completion():
@@ -93,7 +93,7 @@ def test_add_dependency_creating_cycle_rejects_whole_set():
 def test_remove_dependency():
     op = RemoveDependency(op="remove_dependency", id="n2", depends_on="n1")
     p = apply_change_set(project(node("n1"), node("n2", deps=["n1"])), [op], Origin.USER)
-    assert p.node("n2").depends_on == []
+    assert p.node("n2").depends_on == ()
 
 
 def test_remove_absent_dependency_rejected():

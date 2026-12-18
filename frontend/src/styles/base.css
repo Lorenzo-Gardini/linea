@@ -75,8 +75,9 @@ input, select, textarea { padding: 6px 8px; border: 1px solid var(--border); bor
 .alert { display: flex; gap: var(--space); align-items: center; justify-content: space-between; margin: 0 calc(var(--space) * 2);
   padding: var(--space); border: 1px solid var(--danger); border-radius: var(--radius); color: var(--danger); }
 .empty-level { display: grid; place-content: center; justify-items: center; gap: var(--space); height: 100%; color: var(--muted); }
-.node-card { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(24rem, 100vw); height: 100%; max-height: none;
-  overflow: auto; border-radius: 0; border-width: 0 0 0 1px; z-index: 10; }
+/* a column beside the canvas (not an overlay): header, Save and the chat stay usable */
+.node-card[open] { position: static; display: block; margin: 0; flex: 0 0 min(24rem, 40vw); max-height: none;
+  overflow: auto; border-radius: 0; border-width: 0 0 0 1px; }
 .node-card-header { display: flex; justify-content: space-between; align-items: center; }
 .node-card-header h2 { margin: 0; font-size: 1.1rem; }
 .node-card-actions { display: flex; flex-wrap: wrap; gap: var(--space); margin-top: calc(var(--space) * 2); }

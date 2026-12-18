@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useProject } from '../../api/store';
-import type { Operation } from '../../api/types';
+import type { Operation, ProjectView } from '../../api/types';
 import { useT } from '../../i18n/i18n';
 import { ChoiceDialog } from '../../ui/ChoiceDialog';
 import { errorText } from '../../ui/errors';
@@ -25,6 +25,11 @@ function withTransition(update: () => void, after: () => void) {
   void document.startViewTransition(() => flushSync(update)).finished.then(after);
 }
 
+/** Fields commit on blur: blur first, so a close or a save never drops what was just typed. */
+function commitFocusedField() {
+  (document.activeElement as HTMLElement | null)?.blur();
+}
+
 type PendingDelete = { id: string; kind: 'composite' | 'completed' } | null;
 type Ask = 'discard' | 'conflict' | 'leave' | null;
 
@@ -44,10 +49,15 @@ export function ProjectPage({ id }: { id: string }) {
     latest.current = view;
   }, [view]);
 
-  const apply = useCallback((operations: Operation[]) => store.apply(operations), [store]);
+  const apply = useCallback(
+    (operations: Operation[] | ((view: ProjectView | null) => Operation[])) =>
+      store.apply(operations),
+    [store],
+  );
 
   const save = useCallback(
     async (force = false) => {
+      commitFocusedField(); // queued before the save
       const ok = await store.save(force);
       if (!ok && store.getSnapshot().error?.code === 'revision_conflict') {
         store.clearError();
@@ -104,11 +114,12 @@ export function ProjectPage({ id }: { id: string }) {
 
   const addNode = useCallback(
     async (parent: string | null) => {
-      const seq = latest.current?.project.next_node_seq;
-      if (seq === undefined) return;
-      const nodeId = `n${seq}`;
-      const node = { id: nodeId, parent_id: parent, title: t('node.new_title') };
-      if (await apply([{ op: 'add_node', node }])) setOpenId(nodeId);
+      let nodeId = '';
+      const ok = await apply((v) => {
+        nodeId = `n${v?.project.next_node_seq ?? 1}`; // from the newest view (double click)
+        return [{ op: 'add_node', node: { id: nodeId, parent_id: parent, title: t('node.new_title') } }];
+      });
+      if (ok) setOpenId(nodeId);
     },
     [apply, t],
   );
@@ -132,10 +143,11 @@ export function ProjectPage({ id }: { id: string }) {
         setDetailsOpen(false);
         setOpenId(nodeId);
       },
-      onToggle: (nodeId) => {
-        const node = latest.current?.project.nodes.find((n) => n.id === nodeId);
-        if (node) void apply([{ op: 'set_completed', id: nodeId, completed: !node.completed }]);
-      },
+      onToggle: (nodeId) =>
+        void apply((v) => {
+          const node = v?.project.nodes.find((n) => n.id === nodeId);
+          return node ? [{ op: 'set_completed', id: nodeId, completed: !node.completed }] : [];
+        }),
       onConnect: (source, target) =>
         void apply([{ op: 'add_dependency', id: target, depends_on: source }]),
       onDeleteNode: deleteNode,
@@ -156,6 +168,7 @@ export function ProjectPage({ id }: { id: string }) {
       }
       // a modal dialog handles its own Esc
       if (e.key !== 'Escape' || document.querySelector('dialog:modal')) return;
+      if (openId !== null || detailsOpen) commitFocusedField();
       if (openId !== null) setOpenId(null);
       else if (detailsOpen) setDetailsOpen(false);
       else if (zoom !== null) zoomTo(null);
@@ -279,14 +292,15 @@ export function ProjectPage({ id }: { id: string }) {
           <Graph key={zoom ?? 'root'} view={view} parent={zoom} actions={actions} />
         )}
       </section>
-      <ChatPanel view={view} store={store} />
-      </div>
       {opened && openedInfo && (
         <NodeCard
           key={opened.id}
           node={opened}
           info={openedInfo}
           targets={moveTargets}
+          siblings={project.nodes
+            .filter((n) => n.parent_id === opened.parent_id && n.id !== opened.id)
+            .map((n) => ({ id: n.id, title: n.title }))}
           apply={apply}
           onClose={() => setOpenId(null)}
           onZoom={() => {
@@ -303,6 +317,8 @@ export function ProjectPage({ id }: { id: string }) {
       {detailsOpen && (
         <ProjectDetails project={project} apply={apply} onClose={() => setDetailsOpen(false)} />
       )}
+      <ChatPanel view={view} store={store} />
+      </div>
       <ChoiceDialog
         open={ask === 'discard'}
         title={t('draft.discard_title')}

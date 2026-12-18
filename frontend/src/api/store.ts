@@ -43,8 +43,10 @@ export class ProjectStore {
         this.set({ error: null });
         return true;
       } catch (e) {
-        if (!(e instanceof ApiError)) throw e;
-        this.set({ error: e });
+        if (e instanceof DOMException && e.name === 'AbortError') throw e; // the chat's Cancel
+        // anything else (e.g. the server is not running) must be visible, never silent
+        const error = e instanceof ApiError ? e : new ApiError(0, { code: 'network', message: String(e) });
+        this.set({ error });
         return false;
       } finally {
         this.pending -= 1;
@@ -63,9 +65,16 @@ export class ProjectStore {
     return this.run(() => api.get<ProjectView>(this.path()), (view) => this.set({ view }));
   }
 
-  apply(operations: Operation[]) {
+  /**
+   * `operations` may be a function of the view: it runs when the change set's turn comes, so a
+   * change made right after another (double click, Space twice) builds on the newest view.
+   */
+  apply(operations: Operation[] | ((view: ProjectView | null) => Operation[])) {
     return this.run(
-      () => api.post<ProjectView>(this.path('/changes'), { operations }),
+      () =>
+        api.post<ProjectView>(this.path('/changes'), {
+          operations: typeof operations === 'function' ? operations(this.state.view) : operations,
+        }),
       (view) => this.set({ view }),
     );
   }

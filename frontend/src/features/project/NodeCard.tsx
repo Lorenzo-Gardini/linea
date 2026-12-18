@@ -10,6 +10,7 @@ export function NodeCard(props: {
   node: PlanNode;
   info: NodeView;
   targets: { parent: string | null; label: string }[];
+  siblings: { id: string; title: string }[];
   apply: (operations: Operation[]) => Promise<boolean>;
   onSplit: () => void;
   onDelete: () => void;
@@ -19,7 +20,7 @@ export function NodeCard(props: {
   const t = useT();
   const id = useId();
   const ref = useRef<HTMLDialogElement>(null);
-  const { node, info, targets, apply, onSplit, onDelete, onZoom, onClose } = props;
+  const { node, info, targets, siblings, apply, onSplit, onDelete, onZoom, onClose } = props;
   const activity = info.kind === 'activity';
   const [title, setTitle] = useSynced(node.title);
   const [description, setDescription] = useSynced(node.description);
@@ -30,6 +31,7 @@ export function NodeCard(props: {
   const [cadence, setCadence] = useSynced(node.timing.kind === 'cadence' ? node.timing.text : '');
   const [effortValue, setEffort] = useSynced(node.effort);
   const [completed, setCompleted] = useSynced(node.completed);
+  const [dependsOn, setDependsOn] = useSynced(node.depends_on);
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
@@ -210,6 +212,32 @@ export function NodeCard(props: {
                 </button>
               ))}
             </div>
+          </>
+        )}
+        {siblings.length > 0 && (
+          <>
+            <button type="button" popoverTarget={`${id}-deps`}>
+              {t('card.depends_on')}
+            </button>
+            <fieldset id={`${id}-deps`} popover="auto" className="menu">
+              <legend>{t('card.depends_on_legend', { title: node.title })}</legend>
+              {siblings.map((sibling) => (
+                <label key={sibling.id} className="checkbox">
+                  <input
+                    type="checkbox"
+                    checked={dependsOn.includes(sibling.id)}
+                    onChange={(e) => {
+                      const on = e.target.checked;
+                      setDependsOn(on ? [...dependsOn, sibling.id] : dependsOn.filter((d) => d !== sibling.id));
+                      void apply([
+                        { op: on ? 'add_dependency' : 'remove_dependency', id: node.id, depends_on: sibling.id },
+                      ]).then((ok) => ok || setDependsOn(node.depends_on));
+                    }}
+                  />
+                  {sibling.title}
+                </label>
+              ))}
+            </fieldset>
           </>
         )}
         <button type="button" className="danger-button" onClick={onDelete}>

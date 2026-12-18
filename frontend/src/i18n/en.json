@@ -141,5 +141,18 @@
   "chat.summary_deleted": "{count} deleted",
   "error.llm_not_configured": "No assistant is configured yet.",
   "error.llm_invalid": "{message}",
-  "error.llm_error": "The assistant is not available: {message}"
+  "error.llm_error": "The assistant is not available: {message}",
+  "error.duplicate_id": "That node id is already used. Try again.",
+  "error.id_sequence": "That node id is out of sequence. Try again.",
+  "error.dependency_absent": "That dependency does not exist.",
+  "error.composite_completed": "A composite's completion comes from its activities.",
+  "error.forbidden_origin": "Only you can mark activities as completed.",
+  "error.invalid_request": "The request was not valid: {message}",
+  "error.unreadable": "This project file cannot be read: {message}",
+  "error.no_projects_dir": "Choose a projects folder in Settings first.",
+  "error.forbidden": "This request was refused.",
+  "error.settings_error": "The settings file cannot be used: {message}",
+  "error.network": "Planner is not reachable. Is it still running?",
+  "card.depends_on": "Depends on…",
+  "card.depends_on_legend": "“{title}” depends on"
 }

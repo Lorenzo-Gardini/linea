@@ -46,6 +46,17 @@ export function ProjectPage({ id }: { id: string }) {
   const leaving = useRef<((leave: boolean) => void) | null>(null);
   const [title, setTitle] = useSynced(view?.project.title ?? '');
   const current = useRef<HTMLElement>(null);
+  // a composite deleted elsewhere (e.g. by the assistant) takes the view back to the top level
+  const level = zoom !== null && view?.project.nodes.some((n) => n.id === zoom) ? zoom : null;
+
+  const closeCard = useCallback(() => {
+    const id = openId;
+    setOpenId(null);
+    // give focus back to the station whose card was open (N9)
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLElement>(`.react-flow__node[data-id="${id}"]`)?.focus(),
+    );
+  }, [openId]);
   const latest = useRef(view);
   useEffect(() => {
     latest.current = view;
@@ -171,13 +182,13 @@ export function ProjectPage({ id }: { id: string }) {
       // a modal dialog handles its own Esc
       if (e.key !== 'Escape' || document.querySelector('dialog:modal')) return;
       if (openId !== null || detailsOpen) commitFocusedField();
-      if (openId !== null) setOpenId(null);
+      if (openId !== null) closeCard();
       else if (detailsOpen) setDetailsOpen(false);
-      else if (zoom !== null) zoomTo(null);
+      else if (level !== null) zoomTo(null);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [zoom, openId, detailsOpen, zoomTo, save]);
+  }, [level, openId, detailsOpen, zoomTo, save, closeCard]);
 
   if (!view) {
     return (
@@ -195,8 +206,8 @@ export function ProjectPage({ id }: { id: string }) {
   }
 
   const project = view.project;
-  const composite = zoom ? project.nodes.find((n) => n.id === zoom) : undefined;
-  const levelEmpty = !project.nodes.some((n) => n.parent_id === zoom);
+  const composite = level ? project.nodes.find((n) => n.id === level) : undefined;
+  const levelEmpty = !project.nodes.some((n) => n.parent_id === level);
   const opened = openId ? project.nodes.find((n) => n.id === openId) : undefined;
   const openedInfo = openId ? view.nodes[openId] : undefined;
   const moveTargets = opened
@@ -284,7 +295,7 @@ export function ProjectPage({ id }: { id: string }) {
           )}
         </ol>
         {!levelEmpty && (
-          <button type="button" onClick={() => void addNode(zoom)}>
+          <button type="button" onClick={() => void addNode(level)}>
             <Plus size={16} aria-hidden="true" />
             {t('graph.add')}
           </button>
@@ -303,13 +314,13 @@ export function ProjectPage({ id }: { id: string }) {
         {levelEmpty ? (
           <div className="empty-level">
             <p>{t('graph.empty')}</p>
-            <button type="button" onClick={() => void addNode(zoom)}>
+            <button type="button" onClick={() => void addNode(level)}>
               <Plus size={16} aria-hidden="true" />
               {t('graph.add_first')}
             </button>
           </div>
         ) : (
-          <Graph key={zoom ?? 'root'} view={view} parent={zoom} actions={actions} />
+          <Graph key={level ?? 'root'} view={view} parent={level} actions={actions} />
         )}
       </section>
       {opened && openedInfo && (
@@ -322,7 +333,7 @@ export function ProjectPage({ id }: { id: string }) {
             .filter((n) => n.parent_id === opened.parent_id && n.id !== opened.id)
             .map((n) => ({ id: n.id, title: n.title }))}
           apply={apply}
-          onClose={() => setOpenId(null)}
+          onClose={closeCard}
           onZoom={() => {
             setOpenId(null);
             zoomTo(opened.id);

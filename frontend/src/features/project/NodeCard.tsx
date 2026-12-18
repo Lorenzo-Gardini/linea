@@ -21,6 +21,11 @@ export function NodeCard(props: {
   const t = useT();
   const id = useId();
   const ref = useRef<HTMLDialogElement>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const latest = useRef(props.node); // the server's newest value, for reverting a refused change
+  useEffect(() => {
+    latest.current = props.node;
+  }, [props.node]);
   const { node, info, targets, siblings, apply, onSplit, onDelete, onZoom, onClose } = props;
   const activity = info.kind === 'activity';
   const [title, setTitle] = useSynced(node.title);
@@ -38,6 +43,7 @@ export function NodeCard(props: {
   useEffect(() => {
     // non-modal (MWG rule 2): the user keeps working on the graph while the card is open
     if (!ref.current?.open) ref.current?.show();
+    titleRef.current?.focus(); // after show(): autoFocus would run while the dialog is closed
   }, []);
 
   const update = (changes: NodeChanges) => apply([{ op: 'update_node', id: node.id, changes }]);
@@ -61,11 +67,11 @@ export function NodeCard(props: {
         <label htmlFor={`${id}-title`}>{t('card.title')}</label>
         <input
           id={`${id}-title`}
+          ref={titleRef}
           required
-          autoFocus
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          onBlur={() => title.trim() && commit('title', title.trim())}
+          onBlur={() => (title.trim() ? commit('title', title.trim()) : setTitle(node.title))}
         />
       </div>
       <div className="field">
@@ -118,7 +124,7 @@ export function NodeCard(props: {
               checked={effortValue === effort}
               onChange={() => {
                 setEffort(effort);
-                void update({ effort }).then((ok) => ok || setEffort(node.effort));
+                void update({ effort }).then((ok) => ok || setEffort(latest.current.effort));
               }}
             />
             <span className="effort-dot" aria-hidden="true" />
@@ -171,7 +177,7 @@ export function NodeCard(props: {
                 setCompleted(value);
                 setNotice(value && info.status === 'waiting' ? t('card.waiting_notice') : '');
                 void apply([{ op: 'set_completed', id: node.id, completed: value }]).then(
-                  (ok) => ok || setCompleted(node.completed),
+                  (ok) => ok || setCompleted(latest.current.completed),
                 );
               }}
             />
@@ -233,7 +239,7 @@ export function NodeCard(props: {
                       setDependsOn(on ? [...dependsOn, sibling.id] : dependsOn.filter((d) => d !== sibling.id));
                       void apply([
                         { op: on ? 'add_dependency' : 'remove_dependency', id: node.id, depends_on: sibling.id },
-                      ]).then((ok) => ok || setDependsOn(node.depends_on));
+                      ]).then((ok) => ok || setDependsOn(latest.current.depends_on));
                     }}
                   />
                   {sibling.title}

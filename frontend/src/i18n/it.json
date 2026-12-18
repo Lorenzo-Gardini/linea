@@ -157,5 +157,9 @@
   "card.depends_on_legend": "“{title}” dipende da",
   "chat.empty": "Descrivi il tuo obiettivo con parole tue. L'assistente chiede ciò che gli serve, poi propone un piano che puoi modificare.",
   "progress.percent": "{percent} %",
-  "home.next_stop": "Prossima fermata: {title}"
+  "home.next_stop": "Prossima fermata: {title}",
+  "app.start_failed": "Linea non è riuscita ad avviarsi: {error}. Il server è ancora in esecuzione?",
+  "app.retry": "Riprova",
+  "app.crashed": "Qualcosa è andato storto in questa schermata.",
+  "app.reload": "Ricarica la pagina"
 }

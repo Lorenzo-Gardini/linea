@@ -31,7 +31,7 @@ flowchart LR
 - **Domain** imports nothing from the other layers and does no I/O. All rules in [03](03-domain-model.md) live here.
 - **Application** orchestrates use cases and depends only on the domain and on **ports** (Python `Protocol`s).
 - **Adapters** implement ports (JSON storage, LangChain, settings) or drive the application (FastAPI, CLI).
-- The frontend contains **no domain rules**: statuses, progress, markers and validation come from the API. It owns only presentation logic (layout, zoom, i18n).
+- The frontend contains **no domain rules**: statuses, progress, markers and validation come from the API. It owns only presentation logic (layout, zoom, i18n). It may hide a control the server would refuse ("Split" only on top-level activities, "Move to…" targets limited to the two levels); the server still validates every change.
 
 ## Source layout
 

@@ -12,3 +12,9 @@ describe('parseRoute', () => {
     expect(parseRoute(path)).toEqual(route);
   });
 });
+
+describe('parseRoute with a malformed address', () => {
+  it('never throws', () => {
+    expect(parseRoute('/projects/%E0')).toEqual({ name: 'not_found' });
+  });
+});

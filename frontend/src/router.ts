@@ -13,7 +13,13 @@ export function parseRoute(pathname: string): Route {
   if (pathname === '/settings') return { name: 'settings' };
   if (pathname === '/onboarding') return { name: 'onboarding' };
   const project = /^\/projects\/([^/]+)$/.exec(pathname);
-  if (project?.[1]) return { name: 'project', id: decodeURIComponent(project[1]) };
+  if (project?.[1]) {
+    try {
+      return { name: 'project', id: decodeURIComponent(project[1]) };
+    } catch {
+      return { name: 'not_found' }; // a malformed escape such as %E0
+    }
+  }
   return { name: 'not_found' };
 }
 
@@ -39,8 +45,18 @@ export function setLeaveGuard(guard: (() => Promise<boolean>) | null) {
   leaveGuard = guard;
 }
 
+let asking = false; // a guard question is open: further navigations wait for its answer
+
 export async function navigate(path: string, { replace = false, force = false } = {}) {
-  if (!force && leaveGuard && !(await leaveGuard())) return;
+  if (!force && leaveGuard) {
+    if (asking) return;
+    asking = true;
+    try {
+      if (!(await leaveGuard())) return;
+    } finally {
+      asking = false;
+    }
+  }
   if (replace) history.replaceState(null, '', path);
   else history.pushState(null, '', path);
   currentPath = path;

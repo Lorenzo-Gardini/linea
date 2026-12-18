@@ -105,3 +105,19 @@ def test_sync_invoke_keeps_delays_aligned(tmp_path: Path) -> None:
     model = ScriptedChatModel.from_file(script)
     model.invoke([HumanMessage("x")])  # sync path consumes entry 0 and its (zero) delay
     assert model.delays == [0.05]
+
+
+def test_a_cancelled_scripted_call_consumes_its_entry() -> None:
+    model = ScriptedChatModel(
+        responses=[respond_call("late", []), respond_call("next", [])], delays=[5.0, 0.0]
+    )
+
+    async def run() -> str:
+        call = asyncio.ensure_future(model.ainvoke([HumanMessage("a")]))
+        await asyncio.sleep(0.05)
+        call.cancel()
+        await asyncio.gather(call, return_exceptions=True)
+        reply = await model.ainvoke([HumanMessage("b")])
+        return reply.tool_calls[0]["args"]["message"]
+
+    assert asyncio.run(run()) == "next"

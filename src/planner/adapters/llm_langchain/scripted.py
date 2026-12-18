@@ -66,9 +66,10 @@ class ScriptedChatModel(BaseChatModel):
         **kwargs: Any,
     ) -> ChatResult:
         delay = self.delays.pop(0) if self.delays else 0.0
+        result = self._reply(messages)  # taken before waiting: a cancelled call still uses its entry
         if delay:
             await asyncio.sleep(delay)
-        return self._reply(messages)
+        return result
 
     def _generate(
         self,
@@ -78,9 +79,10 @@ class ScriptedChatModel(BaseChatModel):
         **kwargs: Any,
     ) -> ChatResult:
         delay = self.delays.pop(0) if self.delays else 0.0  # keep delays aligned with replies
+        result = self._reply(messages)
         if delay:
             time.sleep(delay)
-        return self._reply(messages)
+        return result
 
     def _reply(self, messages: list[BaseMessage]) -> ChatResult:
         self.received.append(list(messages))

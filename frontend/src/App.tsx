@@ -1,11 +1,16 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Home } from './features/home/Home';
-import { ProjectPage } from './features/project/ProjectPage';
 import { Onboarding } from './features/onboarding/Onboarding';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { I18nProvider, pickLanguage, useT } from './i18n/i18n';
 import { navigate, useRoute } from './router';
 import { SettingsProvider, useSettings } from './settings';
+import { ErrorBoundary } from './ui/ErrorBoundary';
+
+// the graph library loads only when a project opens
+const ProjectPage = lazy(() =>
+  import('./features/project/ProjectPage').then((m) => ({ default: m.ProjectPage })),
+);
 
 function Screens() {
   const t = useT();
@@ -24,7 +29,11 @@ function Screens() {
     case 'settings':
       return <SettingsPage />;
     case 'project':
-      return <ProjectPage key={route.id} id={route.id} />;
+      return (
+        <Suspense fallback={<p className="loading">{t('app.loading')}</p>}>
+          <ProjectPage key={route.id} id={route.id} />
+        </Suspense>
+      );
     case 'not_found':
       return <main className="page"><p>{t('app.not_found')}</p></main>;
   }
@@ -38,7 +47,9 @@ function Localized() {
   }, [language]);
   return (
     <I18nProvider language={language}>
-      <Screens />
+      <ErrorBoundary>
+        <Screens />
+      </ErrorBoundary>
     </I18nProvider>
   );
 }

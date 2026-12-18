@@ -82,6 +82,8 @@ Delete removes the selection (with confirmations as in UC8); Esc closes card / z
   order; on a focused node Enter opens (card or zoom), Space ticks an activity, Delete/Backspace deletes (with the UC8
   confirmations); Esc closes the card, then zooms out. A selected arrow is removed with Delete/Backspace.
 - **Markers** need a saved version: a never-saved project shows none.
+- **While the assistant thinks**, other edits (ticks, Save) wait in the same queue and run when the reply arrives or
+  when the user cancels: changes always reach the server in the order they were made (accepted trade-off).
 - **Chat panel**: Enter sends, Shift+Enter adds a line; Cancel aborts the request (the message stays, nothing is
   applied); an empty new project opens with the message box focused (UC3 AC1).
 

@@ -138,25 +138,25 @@ the commit. Remove nothing: ticked items are the record.
 
 **From phase 5 (functional frontend)**
 
-- [ ] The node card and "Goal and context" panel: `autoFocus` runs before `show()`, so focus lands on Close; on close,
-      focus goes to `<body>` instead of the node that opened the card (N9). Fix: focus after `show()`, remember the opener.
-- [ ] Optimistic effort/completion/dependency values in the card revert to the value captured when the change was made;
-      if a second rapid change fails after the first succeeded, the card shows a value the server does not have.
-- [ ] Emptying the title in the node card leaves the field empty while the server keeps the old title (the header
-      title field reverts correctly).
-- [ ] The chat request shares the edit queue: while the assistant thinks (up to 120 s), Save and ticks wait for the reply
-      although the server allows them. Decide: separate queue, or document it in wiki 11.
+- [x] The node card and "Goal and context" panel: `autoFocus` runs before `show()`, so focus lands on Close; on close,
+      focus goes to `<body>` instead of the node that opened the card (N9). Fix: focus after `show()`, remember the opener. — closed in open-points (2026-12-18)
+- [x] Optimistic effort/completion/dependency values in the card revert to the value captured when the change was made;
+      if a second rapid change fails after the first succeeded, the card shows a value the server does not have. — closed in open-points (2026-12-18)
+- [x] Emptying the title in the node card leaves the field empty while the server keeps the old title (the header
+      title field reverts correctly). — closed in open-points (2026-12-18)
+- [x] The chat request shares the edit queue: while the assistant thinks (up to 120 s), Save and ticks wait for the reply
+      although the server allows them. Decide: separate queue, or document it in wiki 11. — decided in open-points (2026-12-18): accepted, documented in wiki 11
 - [x] The chat route cancels its inner task only on a client disconnect; if the route itself is cancelled (shutdown),
       the task may still apply its change set to the in-memory draft. Fix: `try/finally: task.cancel()`. — closed in open-points (2026-12-18)
-- [ ] `/projects/%E0` (malformed escape) throws in `decodeURIComponent` during render; no error boundary → blank page.
-- [ ] If `GET /api/settings` fails at startup the page shows "Planner…" forever, with no error.
-- [ ] The two-level rule is mirrored in the UI to choose which controls to show ("Move to…" targets, "Split" only on
-      top-level activities). The server still validates; consider deriving it from the API or noting it in wiki 05.
-- [ ] A second in-app navigation while the leave dialog is open replaces the pending answer; the first stays pending.
-- [ ] If the assistant deletes the composite the user is zoomed into, the view keeps the stale zoom ("+ Add" fails
-      with `unknown_node`). Fix: zoom out when the zoomed node disappears.
-- [ ] `e2e/serve.mjs` never deletes its temporary folders; `ScriptedChatModel` pops `delays` only on the async path.
-- [ ] Build warns about a single 500 kB+ chunk (harmless for a local app; split React Flow if it matters).
+- [x] `/projects/%E0` (malformed escape) throws in `decodeURIComponent` during render; no error boundary → blank page. — closed in open-points (2026-12-18)
+- [x] If `GET /api/settings` fails at startup the page shows "Planner…" forever, with no error. — closed in open-points (2026-12-18)
+- [x] The two-level rule is mirrored in the UI to choose which controls to show ("Move to…" targets, "Split" only on
+      top-level activities). The server still validates; consider deriving it from the API or noting it in wiki 05. — decided in open-points (2026-12-18): accepted, documented in wiki 05
+- [x] A second in-app navigation while the leave dialog is open replaces the pending answer; the first stays pending. — closed in open-points (2026-12-18)
+- [x] If the assistant deletes the composite the user is zoomed into, the view keeps the stale zoom ("+ Add" fails
+      with `unknown_node`). Fix: zoom out when the zoomed node disappears. — closed in open-points (2026-12-18)
+- [x] `e2e/serve.mjs` never deletes its temporary folders; `ScriptedChatModel` pops `delays` only on the async path. — closed in open-points (2026-12-18)
+- [x] Build warns about a single 500 kB+ chunk (harmless for a local app; split React Flow if it matters). — closed in open-points (2026-12-18)
 
 **From phase 6 (visual design)**
 

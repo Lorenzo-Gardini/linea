@@ -1,7 +1,7 @@
 // Starts a throwaway Planner server for Playwright: temporary settings and folders, scripted LLM.
 // usage: node e2e/serve.mjs <port> <fresh|ready> [llm-script.json]
 import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -21,4 +21,7 @@ const env = {
 };
 const child = spawn('uv', args, { cwd: resolve('..'), env, stdio: 'inherit' });
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => child.kill(signal));
-child.on('exit', (code) => process.exit(code ?? 0));
+child.on('exit', (code) => {
+  rmSync(dir, { recursive: true, force: true }); // temporary settings and projects
+  process.exit(code ?? 0);
+});

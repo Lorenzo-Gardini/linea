@@ -1,18 +1,118 @@
 [
-  { "message": "How many hours per week can you run, and what distance can you run today?", "operations": [] },
+  {
+    "message": "How many hours per week can you run, and what distance can you run today?",
+    "operations": []
+  },
   {
     "message": "Here is a first plan.",
     "operations": [
-      { "op": "update_project", "changes": { "title": "Run a 10 km race", "goal": "Finish a 10 km race", "context": "Runs 3 km today; 3 hours a week." } },
-      { "op": "add_node", "node": { "id": "n1", "title": "Get running shoes", "done_when": "Shoes bought", "effort": "low" } },
-      { "op": "add_node", "node": { "id": "n2", "title": "Build endurance", "done_when": "Ran 8 km once", "depends_on": ["n1"] } },
-      { "op": "add_node", "node": { "id": "n3", "parent_id": "n2", "title": "Run 5 km", "done_when": "5 km without stopping" } },
-      { "op": "add_node", "node": { "id": "n4", "parent_id": "n2", "title": "Run 8 km", "done_when": "8 km without stopping", "depends_on": ["n3"] } },
-      { "op": "add_node", "node": { "id": "n5", "title": "Race day", "done_when": "Crossed the finish line", "effort": "high", "depends_on": ["n2"] } }
+      {
+        "op": "update_project",
+        "changes": {
+          "title": "Run a 10 km race",
+          "goal": "Finish a 10 km race",
+          "context": "Runs 3 km today; 3 hours a week."
+        }
+      },
+      {
+        "op": "add_node",
+        "node": {
+          "id": "n1",
+          "title": "Get running shoes",
+          "done_when": "Shoes bought",
+          "effort": "low"
+        }
+      },
+      {
+        "op": "add_node",
+        "node": {
+          "id": "n2",
+          "title": "Build endurance",
+          "done_when": "Ran 8 km once",
+          "depends_on": [
+            "n1"
+          ]
+        }
+      },
+      {
+        "op": "add_node",
+        "node": {
+          "id": "n3",
+          "parent_id": "n2",
+          "title": "Run 5 km",
+          "done_when": "5 km without stopping"
+        }
+      },
+      {
+        "op": "add_node",
+        "node": {
+          "id": "n4",
+          "parent_id": "n2",
+          "title": "Run 8 km",
+          "done_when": "8 km without stopping",
+          "depends_on": [
+            "n3"
+          ]
+        }
+      },
+      {
+        "op": "add_node",
+        "node": {
+          "id": "n5",
+          "title": "Race day",
+          "done_when": "Crossed the finish line",
+          "effort": "high",
+          "depends_on": [
+            "n2"
+          ]
+        }
+      }
     ]
   },
-  { "message": "bad", "operations": [{ "op": "delete_node", "id": "n99" }] },
-  { "message": "bad", "operations": [{ "op": "delete_node", "id": "n99" }] },
-  { "message": "bad", "operations": [{ "op": "delete_node", "id": "n99" }] },
-  { "message": "Too late", "operations": [{ "op": "delete_node", "id": "n1" }], "delay_seconds": 5 }
+  {
+    "message": "bad",
+    "operations": [
+      {
+        "op": "delete_node",
+        "id": "n99"
+      }
+    ]
+  },
+  {
+    "message": "bad",
+    "operations": [
+      {
+        "op": "delete_node",
+        "id": "n99"
+      }
+    ]
+  },
+  {
+    "message": "bad",
+    "operations": [
+      {
+        "op": "delete_node",
+        "id": "n99"
+      }
+    ]
+  },
+  {
+    "message": "Too late",
+    "operations": [
+      {
+        "op": "delete_node",
+        "id": "n1"
+      }
+    ],
+    "delay_seconds": 5
+  },
+  {
+    "message": "Removed that phase.",
+    "operations": [
+      {
+        "op": "delete_node",
+        "id": "n2"
+      }
+    ]
+  }
 ]

@@ -43,4 +43,11 @@ test('plan a project through the chat', async ({ page }) => {
   await page.reload();
   await expect(node(page, 'Get running shoes')).toBeVisible();
   await expect(page.getByRole('complementary', { name: 'Chat' }).getByText('drop the shoes')).toBeVisible();
+
+  // the assistant deletes the composite the user is inside: the view returns to the top level
+  await page.getByRole('button', { name: 'Open Build endurance' }).click();
+  await send(page, 'drop the endurance phase');
+  await expect(page.getByText('Removed that phase.')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).not.toContainText('Build endurance');
+  await expect(node(page, 'Race day')).toBeVisible();
 });

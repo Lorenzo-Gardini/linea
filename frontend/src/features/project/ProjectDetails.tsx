@@ -13,11 +13,13 @@ export function ProjectDetails(props: {
   const t = useT();
   const id = useId();
   const ref = useRef<HTMLDialogElement>(null);
+  const goalRef = useRef<HTMLTextAreaElement>(null);
   const { project, apply, onClose } = props;
   const [goal, setGoal] = useSynced(project.goal);
   const [context, setContext] = useSynced(project.context);
   useEffect(() => {
     if (!ref.current?.open) ref.current?.show();
+    goalRef.current?.focus();
   }, []);
   const commit = (field: 'goal' | 'context', value: string) => {
     if (value !== project[field]) void apply([{ op: 'update_project', changes: { [field]: value } }]);
@@ -36,7 +38,7 @@ export function ProjectDetails(props: {
         <textarea
           id={`${id}-goal`}
           rows={4}
-          autoFocus
+          ref={goalRef}
           value={goal}
           onChange={(e) => setGoal(e.target.value)}
           onBlur={() => commit('goal', goal)}

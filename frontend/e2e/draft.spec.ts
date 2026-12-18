@@ -75,7 +75,8 @@ test('a conflict offers to overwrite the file', async ({ page, request }) => {
 });
 
 test('leaving with unsaved changes asks first', async ({ page, request }) => {
-  const id = await savedProject(request, 'Leave', [{ op: 'add_node', node: { id: 'n1', title: 'A' } }]);
+  const title = `Leave ${Date.now()}`;
+  const id = await savedProject(request, title, [{ op: 'add_node', node: { id: 'n1', title: 'A' } }]);
   await page.goto(`/projects/${id}`);
   await addActivity(page);
   await page.getByRole('link', { name: '← Home' }).click();
@@ -85,7 +86,7 @@ test('leaving with unsaved changes asks first', async ({ page, request }) => {
   await page.getByRole('link', { name: '← Home' }).click();
   await dialog.getByRole('button', { name: 'Save and leave' }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('listitem').filter({ hasText: 'Leave' })).toContainText('0/2');
+  await expect(page.getByRole('listitem').filter({ hasText: title })).toContainText('0/2');
 });
 
 test('title, goal and context can be edited by hand', async ({ page, request }) => {

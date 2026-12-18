@@ -61,6 +61,8 @@ test('build a small plan by hand', async ({ page, request }) => {
   await page.keyboard.press('Escape'); // closes the card
   await page.keyboard.press('Escape'); // zooms out
   await expect(node(page, 'Beta')).toContainText('0/1');
+  // focus follows the level once the transition ends (MWG focus routing)
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).locator('[aria-current=page]')).toBeFocused();
 
   // deleting a composite asks for confirmation
   await node(page, 'Beta').focus();

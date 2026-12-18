@@ -10,3 +10,5 @@ frontend/dist/
 .DS_Store
 *.tmp
 src/planner/static/
+test-results/
+playwright-report/

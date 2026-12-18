@@ -1,21 +1,31 @@
 import { useEffect } from 'react';
+import { Home } from './features/home/Home';
+import { Onboarding } from './features/onboarding/Onboarding';
+import { SettingsPage } from './features/settings/SettingsPage';
 import { I18nProvider, pickLanguage, useT } from './i18n/i18n';
-import { useRoute } from './router';
+import { navigate, useRoute } from './router';
 import { SettingsProvider, useSettings } from './settings';
 
 function Screens() {
   const t = useT();
   const route = useRoute();
   const { settings } = useSettings();
-  if (settings.needs_onboarding) return <main><h1>{t('app.name')}</h1></main>;
+  const onboarding = settings.needs_onboarding && route.name !== 'onboarding';
+  useEffect(() => {
+    if (onboarding) void navigate('/onboarding', { replace: true, force: true });
+  }, [onboarding]);
+  if (onboarding) return null;
   switch (route.name) {
     case 'home':
-    case 'project':
-    case 'settings':
+      return <Home />;
     case 'onboarding':
-      return <main><h1>{t('app.name')}</h1></main>;
+      return <Onboarding />;
+    case 'settings':
+      return <SettingsPage />;
+    case 'project':
+      return <main className="page"><p>{t('app.loading')}</p></main>;
     case 'not_found':
-      return <main><p>{t('app.not_found')}</p></main>;
+      return <main className="page"><p>{t('app.not_found')}</p></main>;
   }
 }
 

@@ -20,3 +20,13 @@ input:user-invalid, textarea:user-invalid { border-color: var(--danger); }
     transition-duration: 0s !important;
   }
 }
+
+.page { padding: calc(var(--space) * 3); }
+.narrow { max-width: 40rem; margin-inline: auto; }
+.app-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space); }
+.field { display: grid; gap: 4px; margin-block: calc(var(--space) * 2); }
+.field-note { color: var(--muted); margin: 0; font-size: 0.9em; }
+.danger { color: var(--danger); }
+.actions { display: flex; gap: var(--space); justify-content: flex-end; }
+fieldset { border: 1px solid var(--border); border-radius: var(--radius); margin-block: calc(var(--space) * 2); }
+input, select, textarea { padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); }

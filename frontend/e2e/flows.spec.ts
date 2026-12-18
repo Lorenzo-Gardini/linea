@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const node = (page: Page, title: string) =>
-  page.locator('.react-flow__node').filter({ has: page.getByText(title, { exact: true }) });
+  page.locator('.react-flow__node-plan').filter({ has: page.getByText(title, { exact: true }) });
 const card = (page: Page) => page.getByRole('dialog', { name: 'Activity' });
 const header = (page: Page) => page.locator('header.project-header');
 

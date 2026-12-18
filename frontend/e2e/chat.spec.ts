@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const node = (page: Page, title: string) =>
-  page.locator('.react-flow__node').filter({ has: page.getByText(title, { exact: true }) });
+  page.locator('.react-flow__node-plan').filter({ has: page.getByText(title, { exact: true }) });
 
 async function send(page: Page, text: string) {
   const box = page.getByLabel('Message');

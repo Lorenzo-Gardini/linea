@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { savedProject, TRAINING_PLAN } from './helpers';
 
 const node = (page: Page, title: string) =>
-  page.locator('.react-flow__node').filter({ has: page.getByText(title, { exact: true }) });
+  page.locator('.react-flow__node-plan').filter({ has: page.getByText(title, { exact: true }) });
 
 async function goalProject(request: Parameters<typeof savedProject>[0]) {
   return savedProject(request, `Line ${Date.now()}`, [

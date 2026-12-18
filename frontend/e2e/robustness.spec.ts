@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { savedProject } from './helpers';
 
 const node = (page: Page, title: string) =>
-  page.locator('.react-flow__node').filter({ has: page.getByText(title, { exact: true }) });
+  page.locator('.react-flow__node-plan').filter({ has: page.getByText(title, { exact: true }) });
 const card = (page: Page) => page.getByRole('dialog', { name: 'Activity' });
 
 test('the card takes focus on open and gives it back to its station on close', async ({ page, request }) => {

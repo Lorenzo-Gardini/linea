@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { projectFile, savedProject, TRAINING_PLAN } from './helpers';
 
 const node = (page: Page, title: string) =>
-  page.locator('.react-flow__node').filter({ has: page.getByText(title, { exact: true }) });
+  page.locator('.react-flow__node-plan, .react-flow__node-ghost').filter({ has: page.getByText(title, { exact: true }) });
 const unsaved = (page: Page) => page.getByText('Unsaved changes', { exact: true });
 
 async function addActivity(page: Page) {

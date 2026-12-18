@@ -3,7 +3,7 @@ import { savedProject } from '../e2e/helpers';
 
 const OUT = '../docs/assets/screenshots';
 const node = (page: Page, title: string) =>
-  page.locator('.react-flow__node').filter({ has: page.getByText(title, { exact: true }) });
+  page.locator('.react-flow__node-plan').filter({ has: page.getByText(title, { exact: true }) });
 
 async function say(page: Page, text: string) {
   await page.getByLabel('Message').fill(text);

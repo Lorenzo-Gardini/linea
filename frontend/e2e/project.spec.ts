@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { savedProject, TRAINING_PLAN } from './helpers';
 
-const node = (page: Page, title: string) => page.locator('.react-flow__node', { hasText: title });
+const node = (page: Page, title: string) => page.locator('.react-flow__node-plan', { hasText: title });
 
 test('the top level shows phases, statuses, effort and progress', async ({ page, request }) => {
   const id = await savedProject(request, 'Run a 10 km race', TRAINING_PLAN);

@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { savedProject } from './helpers';
 
 const node = (page: Page, title: string) =>
-  page.locator('.react-flow__node').filter({ has: page.getByText(title, { exact: true }) });
+  page.locator('.react-flow__node-plan').filter({ has: page.getByText(title, { exact: true }) });
 const card = (page: Page) => page.getByRole('dialog', { name: 'Activity' });
 const TWO = [
   { op: 'add_node', node: { id: 'n1', title: 'Alpha', done_when: 'a' } },
@@ -62,10 +62,10 @@ test('a dependency can be added and removed from the card (keyboard)', async ({ 
   await page.keyboard.press('Enter');
   await card(page).getByRole('button', { name: 'Depends on…' }).click();
   await page.getByRole('checkbox', { name: 'Alpha' }).check();
-  await expect(page.locator('.react-flow__edge')).toHaveCount(1);
+  await expect(page.locator('.react-flow__edge:not(.is-terminus)')).toHaveCount(1);
   await expect(node(page, 'Beta')).toContainText('Waiting');
   await page.getByRole('checkbox', { name: 'Alpha' }).uncheck();
-  await expect(page.locator('.react-flow__edge')).toHaveCount(0);
+  await expect(page.locator('.react-flow__edge:not(.is-terminus)')).toHaveCount(0);
 });
 
 test('an open card leaves the header and the chat usable', async ({ page, request }) => {

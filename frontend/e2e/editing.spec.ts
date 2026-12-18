@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { savedProject } from './helpers';
 
 const node = (page: Page, title: string) =>
-  page.locator('.react-flow__node').filter({ has: page.getByText(title, { exact: true }) });
+  page.locator('.react-flow__node-plan').filter({ has: page.getByText(title, { exact: true }) });
 const card = (page: Page) => page.getByRole('dialog', { name: 'Activity' });
 
 async function rename(page: Page, title: string) {
@@ -31,12 +31,12 @@ test('build a small plan by hand', async ({ page, request }) => {
   await card(page).getByRole('button', { name: 'Close' }).click();
 
   await connect(page, 'Alpha', 'Beta');
-  await expect(page.locator('.react-flow__edge')).toHaveCount(1);
+  await expect(page.locator('.react-flow__edge:not(.is-terminus)')).toHaveCount(1);
   await expect(node(page, 'Beta')).toContainText('Waiting');
 
   await connect(page, 'Beta', 'Alpha');
   await expect(page.getByRole('alert')).toContainText('loop');
-  await expect(page.locator('.react-flow__edge')).toHaveCount(1);
+  await expect(page.locator('.react-flow__edge:not(.is-terminus)')).toHaveCount(1);
 
   // card fields
   await node(page, 'Alpha').click();
@@ -71,7 +71,7 @@ test('build a small plan by hand', async ({ page, request }) => {
   await expect(confirm).toBeVisible();
   await confirm.getByRole('button', { name: 'Delete' }).click();
   await expect(node(page, 'Beta')).toHaveCount(0);
-  await expect(page.locator('.react-flow__edge')).toHaveCount(0);
+  await expect(page.locator('.react-flow__edge:not(.is-terminus)')).toHaveCount(0);
 });
 
 test('move an activity into a phase', async ({ page, request }) => {

@@ -12,11 +12,17 @@
   --muted: light-dark(#545c63, #a3afb7);
   --border: light-dark(#c9ced2, #34424b);
   --border-strong: light-dark(#14171a, #c9d2d8);
+  --border-input: light-dark(#7c858c, #6f7f89); /* ≥3:1 on surface and ground: WCAG 1.4.11 */
 
   /* the shell: a signage band */
   --shell: light-dark(#14171a, #070a0c);
   --shell-text: #ffffff;
   --shell-muted: #b9c1c7;
+  --shell-hover: #dfe4e7; /* primary button hover on the band */
+  --shell-disabled: #7d8a93; /* disabled text on the band (5:1) */
+  --shell-rule: #3a454d; /* hairlines and disabled borders on the band */
+  --shell-track: #4a565e; /* progress track and field hover on the band */
+  --shell-change: #ff9b47; /* --change readable on the black band */
 
   /* lines: one saturated colour per level */
   --line-top: light-dark(#d81e14, #ff5a4f);
@@ -42,7 +48,6 @@
   --text-sm: 0.8125rem;
   --text-md: 0.9375rem;
   --text-lg: 1.125rem;
-  --text-xl: 1.5rem;
   --text-2xl: 2rem;
 
   /* rhythm */

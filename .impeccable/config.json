@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "src/planner/static/index.html"
+        ],
+        "createdAt": "2026-12-18T14:08:27.627Z",
+        "reason": "agent decided: the only pulse is the chat 'Thinking…' indicator, shown only while a real LLM request is in flight and labelled with text; stops under prefers-reduced-motion"
+      }
+    ]
+  }
+}

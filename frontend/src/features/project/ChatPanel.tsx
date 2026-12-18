@@ -10,7 +10,7 @@ function summaryText(t: ReturnType<typeof useT>, summary: ChangeSummary) {
   return (['added', 'modified', 'deleted'] as const)
     .filter((kind) => summary[kind] > 0)
     .map((kind) => t(`chat.summary_${kind}`, { count: summary[kind] }))
-    .join(' · ');
+    .join('  ·  '); // plain text in the live region; spacing is doubled for the font's tight middle dot
 }
 
 export function ChatPanel({ view, store }: { view: ProjectView; store: ProjectStore }) {

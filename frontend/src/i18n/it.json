@@ -155,5 +155,6 @@
   "error.network": "Linea non è raggiungibile. È ancora in esecuzione?",
   "card.depends_on": "Dipende da…",
   "card.depends_on_legend": "“{title}” dipende da",
-  "chat.empty": "Descrivi il tuo obiettivo con parole tue. L'assistente chiede ciò che gli serve, poi propone un piano che puoi modificare."
+  "chat.empty": "Descrivi il tuo obiettivo con parole tue. L'assistente chiede ciò che gli serve, poi propone un piano che puoi modificare.",
+  "progress.percent": "{percent} %"
 }

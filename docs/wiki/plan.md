@@ -60,8 +60,9 @@ Record any pattern it leads us to adopt in the phase 5 plan or an ADR.
 
 ## Phase 6 – Visual design
 
-- [ ] Visual direction with `/impeccable` and `/design-taste-frontend`; `DESIGN.md`
-- [ ] Apply design; accessibility pass (N9)
+- [x] Visual direction with `/impeccable` and `/design-taste-frontend`; `DESIGN.md` (world "Transit Line Diagram",
+      display name **Linea**; product context in `PRODUCT.md`)
+- [x] Apply design; accessibility pass (N9)
 
 ## Phase 7 – Documentation
 
@@ -155,6 +156,21 @@ the commit. Remove nothing: ticked items are the record.
       with `unknown_node`). Fix: zoom out when the zoomed node disappears.
 - [ ] `e2e/serve.mjs` never deletes its temporary folders; `ScriptedChatModel` pops `delays` only on the async path.
 - [ ] Build warns about a single 500 kB+ chunk (harmless for a local app; split React Flow if it matters).
+
+**From phase 6 (visual design)**
+
+- [ ] Ceiling items the finish review left open (not defects): 45° octilinear routing of the lines; the goal named as
+      the line's terminus; an animation handing the "you are here" marker to the next station when one is completed;
+      interchange stations hinting at the inner (blue) line.
+- [ ] The home card cannot name the next stop: `ProjectSummary` has no "next ready activity" field. Add it to the API
+      (derived in the domain) before showing it; never compute it in the frontend.
+- [ ] The inline project-title field in the band has no visible border at rest (edit-in-place pattern); judge against
+      WCAG 1.4.11 in the next accessibility pass.
+- [ ] Narrow widths are not designed: below ~1000px the project band and the chat column crowd the canvas.
+- [ ] `e2e/review-fixes.spec.ts` "a dependency can be added and removed from the card" timed out once in about six
+      full runs; not reproduced in 9 later runs. Watch for flakiness.
+- [ ] design-taste-frontend's finish gate was not run: it targets marketing sites (one section per screen, photographs),
+      not an app screen; its hover/press, single-system and contrast rules were applied by hand.
 
 **Undecided (spec silent, revisit when the UI exists)**
 

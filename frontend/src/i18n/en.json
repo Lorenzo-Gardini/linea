@@ -155,5 +155,6 @@
   "error.network": "Linea is not reachable. Is it still running?",
   "card.depends_on": "Depends on…",
   "card.depends_on_legend": "“{title}” depends on",
-  "chat.empty": "Describe your goal in your own words. The assistant asks what it needs to know, then proposes a plan you can edit."
+  "chat.empty": "Describe your goal in your own words. The assistant asks what it needs to know, then proposes a plan you can edit.",
+  "progress.percent": "{percent} %"
 }

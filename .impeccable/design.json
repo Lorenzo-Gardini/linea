@@ -1,0 +1,640 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T14:21:04+00:00",
+  "title": "Design System: Linea",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Signage Ground",
+        "canonical": "light-dark(#f4f5f6, #0d1215)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#414243",
+          "#606162",
+          "#818283",
+          "#a4a5a6",
+          "#c9c9ca",
+          "#eeeeef"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Panel White",
+        "canonical": "light-dark(#ffffff, #161e23)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Panel Grey",
+        "canonical": "light-dark(#eceef0, #1e282e)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242526",
+          "#414243",
+          "#606163",
+          "#818284",
+          "#a4a5a6",
+          "#c8c9ca",
+          "#eeeeef"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "light-dark(#14171a, #eef1f3)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242527",
+          "#404245",
+          "#5e6265",
+          "#7f8386",
+          "#a2a5a8",
+          "#c7c9cc",
+          "#edeff0"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "light-dark(#545c63, #a3afb7)",
+        "tonalRamp": [
+          "#090b0d",
+          "#222629",
+          "#3d4347",
+          "#5b6269",
+          "#7c838a",
+          "#a0a6ab",
+          "#c5cace",
+          "#eceff2"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Rule Grey",
+        "canonical": "light-dark(#c9ced2, #34424b)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232527",
+          "#3f4245",
+          "#5e6265",
+          "#7f8386",
+          "#a2a5a8",
+          "#c7c9cb",
+          "#edeff0"
+        ]
+      },
+      "border-strong": {
+        "role": "neutral",
+        "displayName": "Rule Ink",
+        "canonical": "light-dark(#14171a, #c9d2d8)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242527",
+          "#404245",
+          "#5e6265",
+          "#7f8386",
+          "#a2a5a8",
+          "#c7c9cc",
+          "#edeff0"
+        ]
+      },
+      "border-input": {
+        "role": "neutral",
+        "displayName": "Input Rule",
+        "canonical": "light-dark(#7c858c, #6f7f89)",
+        "tonalRamp": [
+          "#090b0d",
+          "#222629",
+          "#3d4347",
+          "#5b6269",
+          "#7c838a",
+          "#a0a6ab",
+          "#c5cace",
+          "#eceff2"
+        ]
+      },
+      "shell": {
+        "role": "neutral",
+        "displayName": "Signage Band",
+        "canonical": "light-dark(#14171a, #070a0c)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242527",
+          "#404245",
+          "#5e6265",
+          "#7f8386",
+          "#a2a5a8",
+          "#c7c9cc",
+          "#edeff0"
+        ]
+      },
+      "shell-text": {
+        "role": "neutral",
+        "displayName": "Band White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "shell-muted": {
+        "role": "neutral",
+        "displayName": "Band Grey",
+        "canonical": "#b9c1c7",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222628",
+          "#3e4346",
+          "#5c6267",
+          "#7d8388",
+          "#a0a6aa",
+          "#c5cacd",
+          "#eceff1"
+        ]
+      },
+      "shell-hover": {
+        "role": "neutral",
+        "displayName": "Band Hover",
+        "canonical": "#dfe4e7",
+        "tonalRamp": [
+          "#090b0d",
+          "#222629",
+          "#3d4347",
+          "#5b6269",
+          "#7c838a",
+          "#a0a6ab",
+          "#c5cace",
+          "#eceff2"
+        ]
+      },
+      "shell-disabled": {
+        "role": "neutral",
+        "displayName": "Band Disabled",
+        "canonical": "#7d8a93",
+        "tonalRamp": [
+          "#090b0d",
+          "#222629",
+          "#3d4347",
+          "#5b6269",
+          "#7c838a",
+          "#a0a6ab",
+          "#c5cace",
+          "#eceff2"
+        ]
+      },
+      "shell-rule": {
+        "role": "neutral",
+        "displayName": "Band Rule",
+        "canonical": "#3a454d",
+        "tonalRamp": [
+          "#090b0d",
+          "#222629",
+          "#3d4347",
+          "#5b6269",
+          "#7c838a",
+          "#a0a6ab",
+          "#c5cace",
+          "#eceff2"
+        ]
+      },
+      "shell-track": {
+        "role": "neutral",
+        "displayName": "Band Track",
+        "canonical": "#4a565e",
+        "tonalRamp": [
+          "#090b0d",
+          "#222629",
+          "#3d4347",
+          "#5b6269",
+          "#7c838a",
+          "#a0a6ab",
+          "#c5cace",
+          "#eceff2"
+        ]
+      },
+      "line-top": {
+        "role": "primary",
+        "displayName": "Line Red",
+        "canonical": "light-dark(#d81e14, #ff5a4f)",
+        "tonalRamp": [
+          "#220000",
+          "#4f0000",
+          "#810000",
+          "#b70d06",
+          "#e04233",
+          "#f77b6a",
+          "#ffad9e",
+          "#ffddd3"
+        ]
+      },
+      "line-inner": {
+        "role": "primary",
+        "displayName": "Line Blue",
+        "canonical": "light-dark(#0062ad, #4da3ff)",
+        "tonalRamp": [
+          "#000b1e",
+          "#012647",
+          "#0b4375",
+          "#1963a7",
+          "#4086cc",
+          "#74a9e3",
+          "#a5cdf9",
+          "#d8f2ff"
+        ]
+      },
+      "here": {
+        "role": "secondary",
+        "displayName": "Signal Yellow",
+        "canonical": "#ffcd00",
+        "tonalRamp": [
+          "#140900",
+          "#362100",
+          "#5b3c00",
+          "#835900",
+          "#a67c00",
+          "#c3a138",
+          "#e0c782",
+          "#fdeec2"
+        ]
+      },
+      "here-ink": {
+        "role": "secondary",
+        "displayName": "Signal Ink",
+        "canonical": "#14171a",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242527",
+          "#404245",
+          "#5e6265",
+          "#7f8386",
+          "#a2a5a8",
+          "#c7c9cc",
+          "#edeff0"
+        ]
+      },
+      "done": {
+        "role": "secondary",
+        "displayName": "Transit Green",
+        "canonical": "light-dark(#00804a, #3ddc84)",
+        "tonalRamp": [
+          "#001004",
+          "#002e16",
+          "#01502c",
+          "#0c7444",
+          "#3c9764",
+          "#74b68d",
+          "#a6d7b7",
+          "#d9f8e3"
+        ]
+      },
+      "done-ink": {
+        "role": "secondary",
+        "displayName": "Transit Green Ink",
+        "canonical": "light-dark(#ffffff, #07130d)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "change": {
+        "role": "tertiary",
+        "displayName": "Change Orange",
+        "canonical": "light-dark(#b54708, #ff9b47)",
+        "tonalRamp": [
+          "#1c0300",
+          "#441300",
+          "#702801",
+          "#a03e09",
+          "#c66135",
+          "#e08d6b",
+          "#f8b89f",
+          "#ffe4d3"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Danger Red",
+        "canonical": "light-dark(#b42318, #ff8a80)",
+        "tonalRamp": [
+          "#1f0000",
+          "#490905",
+          "#781a12",
+          "#ab2d21",
+          "#d35343",
+          "#eb8474",
+          "#ffb2a5",
+          "#ffe0d7"
+        ]
+      },
+      "focus": {
+        "role": "tertiary",
+        "displayName": "Focus Blue",
+        "canonical": "light-dark(#0062ad, #7dbcff)",
+        "tonalRamp": [
+          "#000b1e",
+          "#012647",
+          "#0b4375",
+          "#1963a7",
+          "#4086cc",
+          "#74a9e3",
+          "#a5cdf9",
+          "#d8f2ff"
+        ]
+      },
+      "effort-low": {
+        "role": "tertiary",
+        "displayName": "Effort Low",
+        "canonical": "light-dark(#00804a, #3ddc84)",
+        "tonalRamp": [
+          "#001004",
+          "#002e16",
+          "#01502c",
+          "#0c7444",
+          "#3c9764",
+          "#74b68d",
+          "#a6d7b7",
+          "#d9f8e3"
+        ]
+      },
+      "effort-medium": {
+        "role": "tertiary",
+        "displayName": "Effort Medium",
+        "canonical": "light-dark(#b7791f, #f5b942)",
+        "tonalRamp": [
+          "#160700",
+          "#381e00",
+          "#5f3800",
+          "#895400",
+          "#ad752a",
+          "#c99b65",
+          "#e5c39b",
+          "#ffead1"
+        ]
+      },
+      "effort-high": {
+        "role": "tertiary",
+        "displayName": "Effort High",
+        "canonical": "light-dark(#d81e14, #ff6b61)",
+        "tonalRamp": [
+          "#220000",
+          "#4f0000",
+          "#810000",
+          "#b70d06",
+          "#e04233",
+          "#f77b6a",
+          "#ffad9e",
+          "#ffddd3"
+        ]
+      },
+      "shell-change": {
+        "role": "tertiary",
+        "displayName": "Band Change Orange",
+        "canonical": "#ff9b47",
+        "tonalRamp": [
+          "#1c0300",
+          "#441300",
+          "#702801",
+          "#a03e09",
+          "#c66135",
+          "#e08d6b",
+          "#f8b89f",
+          "#ffe4d3"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles (h1)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section, dialog and home card titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Station card titles, chat heading."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text, inputs, chat."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, field labels, status, effort, progress text."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Change markers and small buttons."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "All transitions."
+      },
+      {
+        "name": "press",
+        "value": "120ms",
+        "purpose": "Button background and 1px press."
+      },
+      {
+        "name": "lift",
+        "value": "160ms",
+        "purpose": "Home card 2px hover lift."
+      },
+      {
+        "name": "progress",
+        "value": "400ms",
+        "purpose": "Progress line fill growth."
+      },
+      {
+        "name": "handle",
+        "value": "120ms",
+        "purpose": "Connection handle fade-in on node hover or while connecting."
+      },
+      {
+        "name": "next-stop",
+        "value": "1.2s infinite",
+        "purpose": "Thinking dot pulse in the chat (Line Blue)."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0s",
+        "purpose": "All animation, transition and view-transition durations under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default control: white panel, ink border.",
+      "html": "<button class=\"ds-btn\">Add activity</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:6px;min-block-size:36px;padding:0 14px;font-family:var(--font);font-variant-numeric:tabular-nums;font-weight:600;font-size:var(--text-sm);letter-spacing:0.01em;color:var(--text);background:var(--surface);border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);cursor:pointer;transition:background-color 120ms var(--ease-out),transform 120ms var(--ease-out)}.ds-btn:hover{background:var(--surface-2)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action of a screen: ink fill.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Save</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:6px;min-block-size:36px;padding:0 14px;font-family:var(--font);font-variant-numeric:tabular-nums;font-weight:600;font-size:var(--text-sm);letter-spacing:0.01em;color:var(--text);background:var(--surface);border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);cursor:pointer;transition:background-color 120ms var(--ease-out),transform 120ms var(--ease-out)}.ds-btn:hover{background:var(--surface-2)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.ds-btn-primary{background:var(--text);color:var(--surface);border-color:var(--text)}.ds-btn-primary:hover{background:color-mix(in srgb,var(--text) 85%,var(--surface))}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled input: input-rule border (3:1), ink on hover, focus-blue on focus.",
+      "html": "<label class=\"ds-field\"><span>Done when</span><input class=\"ds-input\" placeholder=\"An observable result\"></label>",
+      "css": ".ds-field{display:grid;gap:6px;font-family:var(--font);font-variant-numeric:tabular-nums;}.ds-field>span{font-weight:650;font-size:var(--text-sm)}.ds-input{font:inherit;font-size:var(--text-md);color:var(--text);background:var(--surface);padding:8px 10px;min-block-size:38px;border:1.5px solid var(--border-input);border-radius:var(--radius-sm)}.ds-input:hover{border-color:var(--border-strong)}.ds-input:focus-visible{outline:2px solid var(--focus);outline-offset:0;border-color:var(--focus)}"
+    },
+    {
+      "name": "Signage Band",
+      "kind": "nav",
+      "refersTo": "shell",
+      "description": "The top bar on every screen: brand at the start, actions at the end.",
+      "html": "<header class=\"ds-shell\"><a class=\"ds-brand\" href=\"#\"><svg width=\"28\" height=\"14\" viewBox=\"0 0 56 28\" aria-hidden=\"true\"><path d=\"M6 14H50\" stroke=\"var(--line-top)\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"8\" cy=\"14\" r=\"6\" fill=\"var(--done)\" stroke=\"#fff\" stroke-width=\"2.5\"/><circle cx=\"28\" cy=\"14\" r=\"6\" fill=\"var(--here)\" stroke=\"#fff\" stroke-width=\"2.5\"/><circle cx=\"48\" cy=\"14\" r=\"6\" fill=\"var(--shell)\" stroke=\"#fff\" stroke-width=\"2.5\"/></svg><span>Linea</span></a><nav class=\"ds-shell-actions\"><a href=\"#\">Settings</a><button class=\"ds-on-shell\">Discard</button><button class=\"ds-on-shell ds-primary\">Save</button></nav></header>",
+      "css": ".ds-shell{display:flex;align-items:center;gap:16px;min-block-size:56px;padding:0 20px;background:var(--shell);color:var(--shell-text);font-family:var(--font);font-variant-numeric:tabular-nums;}.ds-brand{display:inline-flex;align-items:center;gap:10px;color:var(--shell-text);text-decoration:none;font-weight:800;font-size:1.25rem;letter-spacing:-0.01em}.ds-shell-actions{margin-inline-start:auto;display:flex;gap:8px;align-items:center}.ds-shell-actions a{color:inherit;font-weight:650;text-decoration:none}.ds-shell-actions a:hover{text-decoration:underline}.ds-on-shell{min-block-size:36px;padding:0 14px;font:600 var(--text-sm)/1 var(--font);background:transparent;color:var(--shell-text);border:1.5px solid var(--shell-muted);border-radius:var(--radius-sm);cursor:pointer}.ds-on-shell:hover{background:rgb(255 255 255/0.1)}.ds-on-shell:focus-visible{outline:2px solid var(--shell-text);outline-offset:2px}.ds-on-shell.ds-primary{background:var(--shell-text);color:var(--shell);border-color:var(--shell-text)}.ds-on-shell.ds-primary:hover{background:var(--shell-hover)}.ds-on-shell:disabled{background:transparent;color:var(--shell-disabled);border-color:var(--shell-rule);cursor:not-allowed}"
+    },
+    {
+      "name": "Status and Effort",
+      "kind": "chip",
+      "refersTo": "status-ready",
+      "description": "State always as icon or dot plus word; Ready is the yellow pill.",
+      "html": "<span class=\"ds-row\"><span class=\"ds-status ds-ready\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/></svg>Ready</span><span class=\"ds-status ds-done\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>Completed</span><span class=\"ds-effort\"><i></i>Low</span></span>",
+      "css": ".ds-row{display:inline-flex;gap:10px;align-items:center;font-family:var(--font);font-variant-numeric:tabular-nums;font-size:var(--text-sm)}.ds-status{display:inline-flex;align-items:center;gap:4px;font-weight:650}.ds-ready{padding:1px 8px 1px 6px;border-radius:var(--pill);background:var(--here);color:var(--here-ink)}.ds-done{color:var(--done)}.ds-effort{display:inline-flex;align-items:center;gap:5px;font-weight:600}.ds-effort i{inline-size:9px;block-size:9px;border-radius:50%;background:var(--effort-low)}"
+    },
+    {
+      "name": "Progress Line",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Progress as a stretch of line: one station per activity, fraction and percent.",
+      "html": "<div class=\"ds-meter\" role=\"progressbar\" aria-valuenow=\"40\" aria-valuetext=\"2/5 · 40 %\"><span class=\"ds-track\"><span class=\"ds-fill\" style=\"inline-size:25%\"></span><span class=\"ds-stop ds-on\" style=\"inset-inline-start:0%\"></span><span class=\"ds-stop ds-on\" style=\"inset-inline-start:25%\"></span><span class=\"ds-stop\" style=\"inset-inline-start:50%\"></span><span class=\"ds-stop\" style=\"inset-inline-start:75%\"></span><span class=\"ds-stop\" style=\"inset-inline-start:100%\"></span></span><span class=\"ds-text\">2/5 <span class=\"ds-sep\">·</span> 40 %</span></div>",
+      "css": ".ds-meter{display:flex;align-items:center;gap:10px;inline-size:18rem;font-family:var(--font);font-variant-numeric:tabular-nums;}.ds-track{position:relative;flex:1;block-size:14px;margin-inline:7px}.ds-track::before,.ds-fill{content:'';position:absolute;inset-inline-start:0;inset-block-start:5px;block-size:4px;border-radius:2px}.ds-track::before{inset-inline-end:0;background:var(--border)}.ds-fill{background:var(--line-top);transition:inline-size 400ms var(--ease-out)}.ds-stop{position:absolute;inset-block-start:0;inline-size:14px;block-size:14px;margin-inline-start:-7px;border-radius:50%;background:var(--surface);border:2.5px solid var(--border)}.ds-stop.ds-on{background:var(--done);border-color:var(--done)}.ds-text{font-weight:650;font-size:var(--text-sm);white-space:nowrap}.ds-sep{margin-inline:0.2em;color:var(--muted)}"
+    },
+    {
+      "name": "Station Card",
+      "kind": "card",
+      "refersTo": "station-card",
+      "description": "An activity hung on its line by a station 21px from the top; ready shown.",
+      "html": "<div class=\"ds-line\"><div class=\"ds-node ds-is-ready\"><span class=\"ds-station\"></span><strong>Buy a sports watch</strong><span class=\"ds-ready\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/></svg>Ready</span></div></div>",
+      "css": ".ds-line{position:relative;padding:12px 0 12px 40px;background:var(--bg)}.ds-line::before{content:'';position:absolute;inset-inline:0 auto;inline-size:40px;inset-block-start:calc(12px + 21px - 3.5px);block-size:7px;border-radius:4px;background:var(--line-top)}.ds-node{position:relative;display:grid;gap:6px;justify-items:start;inline-size:228px;padding:10px 12px 10px 22px;background:var(--surface);color:var(--text);border:1.5px solid var(--border);border-radius:var(--radius);font-family:var(--font);font-variant-numeric:tabular-nums;font-size:var(--text-sm)}.ds-node:focus-visible,.ds-node.ds-open{outline:2px solid var(--focus);outline-offset:3px}.ds-node strong{font-size:var(--text-md);font-weight:700;line-height:1.25}.ds-is-ready{border-color:var(--border-strong)}.ds-station{position:absolute;inset-inline-start:-10px;inset-block-start:21px;translate:0 -50%;inline-size:20px;block-size:20px;border-radius:50%;background:var(--here);border:4px solid var(--text)}.ds-ready{display:inline-flex;align-items:center;gap:4px;font-weight:650;padding:1px 8px 1px 6px;border-radius:var(--pill);background:var(--here);color:var(--here-ink)}"
+    },
+    {
+      "name": "Change Marker",
+      "kind": "chip",
+      "refersTo": "marker",
+      "description": "Labelled pill on a station card changed by an unsaved change set.",
+      "html": "<span class=\"ds-marker\">Changed</span>",
+      "css": ".ds-marker{font-family:var(--font);font-variant-numeric:tabular-nums;font-size:var(--text-xs);font-weight:700;letter-spacing:0.02em;padding:0 6px;border-radius:var(--pill);border:1.5px solid var(--change);color:var(--change)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Line You Ride",
+    "overview": "A goal is a transit line. Activities are stations, composite activities are interchanges, and the next stop is always marked in signal yellow. The whole app is drawn in the grammar of a metro diagram and its station signage: a black signage band across the top, a white (by night, blue-black) ground, thick saturated lines, round station markers, and one grotesk for every word. It is an Operate tool: calm, dense enough to read a whole plan at once, with colour reserved for meaning.\n\nColour is semantic, never decorative. Each level of the plan owns one line colour (red for the top level, blue inside a composite); yellow means \"you are here\"; green means a station is done; orange means an unsaved change. Everything else is ink, grey and white. Depth is flat: surfaces are separated by 1.5px rules, tone and the signage band, never by shadows or gradients.\n\nThe system works in light and dark from the same tokens (`light-dark()` pairs), and every state carries a shape or a label next to its colour, to WCAG 2.2 AA: every text pair reaches 4.5:1 in both themes, field borders reach 3:1 against panel and ground, and reduced motion stops every animation and view transition.",
+    "keyCharacteristics": [
+      "Signage band shell (near-black, white text) on every screen.",
+      "Progress drawn as a stretch of line with one station per activity.",
+      "Graph edges as thick round-capped lines: main chain 7px, branches 4px.",
+      "One line colour per level; signal yellow only for \"you are here\".",
+      "Overpass for all text, tabular figures everywhere.",
+      "Flat colour, 1.5px borders, no shadows, no gradients.",
+      "Icons from Lucide at 13 to 16px, stroke 2 to 2.5, always beside a label."
+    ],
+    "rules": [
+      {
+        "name": "The One Line Per Level Rule",
+        "body": "A level of the plan has one line colour: red at the top, blue inside a composite. The breadcrumb, edges, stations and progress of that level all take it; nothing else does.",
+        "section": "colors"
+      },
+      {
+        "name": "The You Are Here Rule",
+        "body": "Signal yellow marks the next stop and nothing else. It is a fill under ink, never text, never decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Never Colour Alone Rule",
+        "body": "Every status, effort and change carries an icon, dot shape or word beside its colour (Check, MapPin, Hourglass for status; dot plus Low/Medium/High for effort; a labelled marker for changes).",
+        "section": "colors"
+      },
+      {
+        "name": "The Token Only Rule",
+        "body": "Every colour comes from a token in tokens.css, the band's fixed values included; the stylesheet carries no raw hex.",
+        "section": "colors"
+      },
+      {
+        "name": "The Timetable Rule",
+        "body": "Figures are always tabular; progress reads \"2/5 · 40 %\", with a spaced middle dot as separator.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Typeface Rule",
+        "body": "Overpass is the only face. Emphasis is weight, never a second family or italics.",
+        "section": "typography"
+      },
+      {
+        "name": "The Straight Line Rule",
+        "body": "Stations sit at a fixed 21px from the top of their card, not at 50%: cards differ in height, the line must not bend because of it. Graph handles share the same offset.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Signage Rule",
+        "body": "If an element needs to stand out, give it a stronger border, the ink fill or the band, never a shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Only Stations Are Round Rule",
+        "body": "On the canvas a circle means a station. Handles, markers and controls take tabs, pills or rectangles, so nothing else reads as a stop.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** colour each level with its own line: red at the top, blue inside a composite.",
+      "**Do** keep signal yellow for the ready station and the Ready pill, as a fill under ink text.",
+      "**Do** pair every status, effort and change colour with an icon, dot or word.",
+      "**Do** hang stations at 21px from the card top so lines run straight.",
+      "**Do** draw progress as a line with stations and the \"2/5 · 40 %\" text.",
+      "**Do** separate surfaces with 1.5px rules and tone; use the ink border to mark what matters.",
+      "**Do** take every colour from the `light-dark()` tokens so both themes stay in step, and add a token rather than a raw value, on the band too.",
+      "**Do** border fields with the input rule, never the divider grey.",
+      "**Do** honour reduced motion: all animation, transitions and view transitions drop to zero."
+    ],
+    "donts": [
+      "**Don't** use shadows or gradients; depth is flat tone and rule.",
+      "**Don't** use yellow as text, decoration, a loading signal or a generic highlight.",
+      "**Don't** draw anything round on the canvas except a station.",
+      "**Don't** introduce a second line colour on the same level, or a decorative accent outside the line, signal and state colours.",
+      "**Don't** show a state by colour alone.",
+      "**Don't** add a second typeface or load fonts from a CDN: Overpass is bundled because the app runs locally.",
+      "**Don't** draw progress as a generic thick rounded bar; it is a 4px line, with stations whenever there are 12 activities or fewer."
+    ]
+  }
+}

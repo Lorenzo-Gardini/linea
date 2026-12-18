@@ -1,7 +1,16 @@
 import type { Progress } from '../api/types';
 import { useT } from '../i18n/i18n';
 
-const MAX_STOPS = 12; // beyond this the stations would touch: draw the line only
+const MAX_STOPS = 12;
+
+/** A middle-dot separator with explicit spacing (the font sets the bare glyph too tight). */
+export function Sep() {
+  return (
+    <span className="sep" aria-hidden="true">
+      ·
+    </span>
+  );
+} // beyond this the stations would touch: draw the line only
 
 /**
  * Progress as a stretch of line: one station per activity, filled as they are completed,
@@ -39,7 +48,9 @@ export function ProgressBar(props: { progress: Progress; label: string; tone?: '
           />
         ))}
       </span>
-      <span className="line-meter-text">{text}</span>
+      <span className="line-meter-text" aria-hidden="true">
+        {t('progress.fraction', { ...progress })} <Sep /> {t('progress.percent', { ...progress })}
+      </span>
     </div>
   );
 }

@@ -214,7 +214,8 @@ export function ProjectPage({ id }: { id: string }) {
         <Link to="/" className="shell-link home-link">
           <ArrowLeft size={16} aria-hidden="true" />
           <BrandMark size={24} />
-          {t('app.home')}
+          <span className="brand-name">Linea</span>
+          <span className="visually-hidden">{t('app.home')}</span>
         </Link>
         <h1 className="title-field">
           <input

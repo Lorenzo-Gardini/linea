@@ -15,7 +15,7 @@ h1, h2, h3 { line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; mar
 h1 { font-size: var(--text-2xl); font-weight: 750; }
 h2 { font-size: var(--text-lg); font-weight: 700; }
 p { margin: 0; }
-::selection { background: color-mix(in srgb, var(--here) 70%, transparent); color: var(--here-ink); }
+::selection { background: color-mix(in srgb, var(--line-inner) 28%, transparent); color: var(--text); }
 a { color: var(--line-inner); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 a:hover { text-decoration-thickness: 2.5px; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
@@ -49,9 +49,9 @@ button.danger-button { color: var(--danger); border-color: color-mix(in srgb, va
 input, select, textarea {
   font: inherit; color: var(--text); background: var(--surface);
   padding: 8px 10px; min-block-size: 38px;
-  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-input); border-radius: var(--radius-sm);
 }
-input:hover, select:hover, textarea:hover { border-color: var(--muted); }
+input:hover, select:hover, textarea:hover { border-color: var(--border-strong); }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; border-color: var(--focus); }
 input:user-invalid, textarea:user-invalid { border-color: var(--danger); }
 input::placeholder, textarea::placeholder { color: var(--muted); }
@@ -100,7 +100,7 @@ dialog:modal > p { margin-block: var(--space) calc(var(--space) * 3); color: var
   background: var(--shell); color: var(--shell-text);
 }
 .shell a { color: inherit; }
-.shell :focus-visible { outline-color: var(--here); }
+.shell :focus-visible { outline-color: var(--shell-text); }
 .shell-actions { margin-inline-start: auto; display: flex; gap: var(--space); align-items: center; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--shell-text); }
 .brand-mark { color: var(--shell-text); }
@@ -109,9 +109,9 @@ dialog:modal > p { margin-block: var(--space) calc(var(--space) * 3); color: var
 .shell-link:hover { text-decoration: underline; }
 .shell button.on-shell { background: transparent; color: var(--shell-text); border-color: var(--shell-muted); }
 .shell button.on-shell:hover:not(:disabled) { background: rgb(255 255 255 / 0.1); }
-.shell button.primary.on-shell { background: var(--here); color: var(--here-ink); border-color: var(--here); }
-.shell button.primary.on-shell:hover:not(:disabled) { background: color-mix(in srgb, var(--here) 85%, white); }
-.shell button.on-shell:disabled { opacity: 1; background: transparent; color: #7d8a93; border-color: #3a454d; }
+.shell button.primary.on-shell { background: var(--shell-text); color: var(--shell); border-color: var(--shell-text); }
+.shell button.primary.on-shell:hover:not(:disabled) { background: var(--shell-hover); }
+.shell button.on-shell:disabled { opacity: 1; background: transparent; color: var(--shell-disabled); border-color: var(--shell-rule); }
 
 .page-head { padding: calc(var(--space) * 4) calc(var(--space) * 3) calc(var(--space) * 2); }
 .narrow { max-inline-size: 42rem; margin-inline: auto; padding-inline: calc(var(--space) * 3); }
@@ -139,17 +139,19 @@ dialog:modal > p { margin-block: var(--space) calc(var(--space) * 3); color: var
 }
 .line-meter-stop.is-done { background: var(--done); border-color: var(--done); }
 .line-meter-text { font-weight: 650; font-size: var(--text-sm); white-space: nowrap; }
-.shell .line-meter { --border: #4a565e; --surface: var(--shell); }
+.sep { margin-inline: 0.2em; color: var(--muted); } /* plus the spaces around it in the text */
+.shell .sep { color: var(--shell-muted); }
+.shell .line-meter { --border: var(--shell-track); --surface: var(--shell); }
 .shell .line-meter-text { color: var(--shell-text); }
 
 /* ---------- home: whole, equal cells ---------- */
 .card-grid {
   list-style: none; margin: 0; padding: 0 calc(var(--space) * 3) calc(var(--space) * 4);
-  display: grid; gap: calc(var(--space) * 2); grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); grid-auto-rows: 1fr;
+  display: grid; gap: calc(var(--space) * 2); grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); align-items: start;
 }
 .card {
   position: relative; display: grid; gap: var(--space); align-content: start;
-  min-block-size: 11rem; padding: calc(var(--space) * 2.5);
+  padding: calc(var(--space) * 2.5);
   background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius);
   transition: transform 160ms var(--ease-out), border-color 160ms;
 }
@@ -160,11 +162,12 @@ dialog:modal > p { margin-block: var(--space) calc(var(--space) * 3); color: var
 .card-title a:focus-visible { outline: none; }
 .card:has(.card-title a:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
 .card-goal { color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.card .line-meter { inline-size: 100%; margin-block-start: auto; }
+.card .line-meter { inline-size: 100%; }
+.card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: var(--text-sm); color: var(--muted); }
 .card-menu-button { position: absolute; inset-block-start: 12px; inset-inline-end: 12px; z-index: 1; min-inline-size: 36px; padding: 0; border-color: transparent; background: transparent; }
 .new-card { padding: 0; border-style: dashed; border-color: var(--border-strong); background: transparent; }
 .new-card button {
-  inline-size: 100%; block-size: 100%; min-block-size: 11rem; flex-direction: column; gap: var(--space);
+  inline-size: 100%; block-size: 100%; min-block-size: 8.5rem; flex-direction: column; gap: var(--space);
   font-size: var(--text-md); border: 0; background: transparent; border-radius: var(--radius);
 }
 .new-card button:hover { background: var(--surface); }
@@ -178,11 +181,11 @@ dialog:modal > p { margin-block: var(--space) calc(var(--space) * 3); color: var
   inline-size: 100%; font: inherit; font-weight: 750; color: var(--shell-text);
   background: transparent; border-color: transparent; padding-inline: 6px;
 }
-.title-field input:hover { border-color: #4a565e; }
-.title-field input:focus-visible { border-color: var(--here); background: rgb(255 255 255 / 0.06); }
+.title-field input:hover { border-color: var(--shell-track); }
+.title-field input:focus-visible { border-color: var(--shell-text); background: rgb(255 255 255 / 0.06); }
 .project-header .line-meter { inline-size: clamp(9rem, 18vw, 16rem); }
-.unsaved { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); font-weight: 650; color: var(--here); white-space: nowrap; }
-.unsaved::before { content: ''; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--here); }
+.unsaved { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); font-weight: 650; color: var(--shell-change); white-space: nowrap; }
+.unsaved::before { content: ''; inline-size: 8px; block-size: 8px; border-radius: 50%; background: currentColor; }
 
 .breadcrumb {
   --line: var(--line-top);
@@ -210,11 +213,16 @@ dialog:modal > p { margin-block: var(--space) calc(var(--space) * 3); color: var
 .react-flow__edge.selected .react-flow__edge-path { stroke: var(--focus); }
 .react-flow__node:focus-visible { outline: none; }
 .react-flow__node:focus-visible .plan-node { outline: 2px solid var(--focus); outline-offset: 3px; }
-.react-flow__handle { inline-size: 10px; block-size: 10px; border-width: 2px; opacity: 0; transition: opacity 120ms; }
-.react-flow__node:hover .react-flow__handle.source, .react-flow__node:focus-within .react-flow__handle.source,
+/* a connector tab in the line colour, never a ring: only stations are round */
+.react-flow__handle { inline-size: 7px; block-size: 16px; border: 0; border-radius: 2px; background: var(--line); opacity: 0; transition: opacity 120ms; }
+.react-flow__handle-left, .react-flow__handle-right { top: 21px; } /* = --station-y */
+.react-flow__node:hover .react-flow__handle.source,
 .react-flow__handle.connectingfrom, .react-flow__handle.connectingto { opacity: 1; }
+/* 4: the station whose card is open */
+.react-flow__node.selected .plan-node { outline: 2px solid var(--focus); outline-offset: 3px; }
 
 .plan-node {
+  --station-y: 21px; /* fixed, not 50%: cards differ in height, the line must not */
   position: relative; display: grid; gap: 6px; inline-size: 228px;
   padding: 10px 12px 10px 22px;
   background: var(--surface); color: var(--text);
@@ -222,7 +230,7 @@ dialog:modal > p { margin-block: var(--space) calc(var(--space) * 3); color: var
   font-size: var(--text-sm);
 }
 .station {
-  position: absolute; inset-inline-start: -10px; inset-block-start: 50%; translate: 0 -50%;
+  position: absolute; inset-inline-start: -10px; inset-block-start: var(--station-y); translate: 0 -50%;
   display: grid; place-items: center; inline-size: 20px; block-size: 20px; border-radius: 50%;
   background: var(--surface); border: 4px solid var(--line); color: var(--done-ink);
   pointer-events: none; /* the handle beneath is the drop target for new dependencies */
@@ -291,9 +299,9 @@ dialog:modal > p { margin-block: var(--space) calc(var(--space) * 3); color: var
 .chat-thinking { display: flex; gap: var(--space); align-items: center; color: var(--muted); font-weight: 600; }
 .chat-thinking [role='status']::before {
   content: ''; display: inline-block; inline-size: 10px; block-size: 10px; margin-inline-end: 8px; border-radius: 50%;
-  background: var(--here); animation: next-stop 1.2s var(--ease-out) infinite;
+  background: var(--line-inner); animation: thinking 1.2s var(--ease-out) infinite; /* yellow is only for "you are here" */
 }
-@keyframes next-stop { 50% { transform: scale(0.55); } }
+@keyframes thinking { 50% { transform: scale(0.55); } }
 .chat .alert { margin: 0 calc(var(--space) * 1.5); }
 .chat-form { display: grid; gap: 6px; padding: calc(var(--space) * 1.5); border-block-start: 1.5px solid var(--border); }
 .chat-form label { font-weight: 650; font-size: var(--text-sm); }

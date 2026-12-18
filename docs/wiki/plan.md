@@ -160,14 +160,14 @@ the commit. Remove nothing: ticked items are the record.
 
 **From phase 6 (visual design)**
 
-- [ ] Ceiling items the finish review left open (not defects): 45° octilinear routing of the lines; the goal named as
+- [x] Ceiling items the finish review left open (not defects): 45° octilinear routing of the lines; the goal named as
       the line's terminus; an animation handing the "you are here" marker to the next station when one is completed;
-      interchange stations hinting at the inner (blue) line.
+      interchange stations hinting at the inner (blue) line. — partly closed in open-points (2026-12-18): terminus, interchange hint and hand-off moment done; 45° routing left out by the user's choice (backlog)
 - [x] The home card cannot name the next stop: `ProjectSummary` has no "next ready activity" field. Add it to the API
       (derived in the domain) before showing it; never compute it in the frontend. — closed in open-points (2026-12-18)
-- [ ] The inline project-title field in the band has no visible border at rest (edit-in-place pattern); judge against
-      WCAG 1.4.11 in the next accessibility pass.
-- [ ] Narrow widths are not designed: below ~1000px the project band and the chat column crowd the canvas.
+- [x] The inline project-title field in the band has no visible border at rest (edit-in-place pattern); judge against
+      WCAG 1.4.11 in the next accessibility pass. — closed in open-points (2026-12-18)
+- [x] Narrow widths are not designed: below ~1000px the project band and the chat column crowd the canvas. — closed in open-points (2026-12-18)
 - [ ] `e2e/review-fixes.spec.ts` "a dependency can be added and removed from the card" timed out once in about six
       full runs; not reproduced in 9 later runs. Watch for flakiness.
 - [ ] design-taste-frontend's finish gate was not run: it targets marketing sites (one section per screen, photographs),

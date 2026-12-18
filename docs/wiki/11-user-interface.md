@@ -82,6 +82,11 @@ Delete removes the selection (with confirmations as in UC8); Esc closes card / z
   order; on a focused node Enter opens (card or zoom), Space ticks an activity, Delete/Backspace deletes (with the UC8
   confirmations); Esc closes the card, then zooms out. A selected arrow is removed with Delete/Backspace.
 - **Markers** need a saved version: a never-saved project shows none.
+- **The line** ends at the goal: a terminus bar after the last station of the top-level main chain, labelled with the
+  project goal (or title). Interchanges (composites) show a small bar in the inner line's colour. Completing an
+  activity fills its station and the next stop's marker arrives (one 420 ms moment, none under reduced motion).
+- **Narrow windows** (≤1000px): the chat is a drawer over the canvas, closed by default; the band wraps and the title
+  takes its own row. ≤640px: an open card covers the canvas. Phones are not a target (the graph needs panning).
 - **While the assistant thinks**, other edits (ticks, Save) wait in the same queue and run when the reply arrives or
   when the user cancels: changes always reach the server in the order they were made (accepted trade-off).
 - **Chat panel**: Enter sends, Shift+Enter adds a line; Cancel aborts the request (the message stays, nothing is

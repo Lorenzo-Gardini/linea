@@ -18,7 +18,8 @@ export function ChatPanel({ view, store }: { view: ProjectView; store: ProjectSt
   const id = useId();
   const input = useRef<HTMLTextAreaElement>(null);
   const end = useRef<HTMLLIElement>(null);
-  const [open, setOpen] = useState(true);
+  // a drawer over the canvas on narrow windows: closed until asked for
+  const [open, setOpen] = useState(() => !window.matchMedia('(max-width: 1000px)').matches);
   const [text, setText] = useState('');
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<ApiError | null>(null);

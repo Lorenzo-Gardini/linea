@@ -161,5 +161,6 @@
   "app.start_failed": "Linea could not start: {error}. Is the server still running?",
   "app.retry": "Try again",
   "app.crashed": "Something went wrong on this screen.",
-  "app.reload": "Reload the page"
+  "app.reload": "Reload the page",
+  "graph.goal": "Goal"
 }

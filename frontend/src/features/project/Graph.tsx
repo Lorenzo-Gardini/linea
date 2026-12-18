@@ -10,7 +10,7 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { Check, ChevronRight, PanelRight, TriangleAlert } from 'lucide-react';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { NodeView, PlanNode, ProjectView } from '../../api/types';
 import { useT } from '../../i18n/i18n';
 import { COLUMN_WIDTH, ROW_HEIGHT, layoutLevel } from '../../layout/layout';
@@ -29,7 +29,22 @@ export interface GraphActions {
 
 type PlanNodeData = { node: PlanNode; info: NodeView; actions: GraphActions; inner: boolean };
 type GhostData = { node: PlanNode };
-type FlowNode = Node<PlanNodeData, 'plan'> | Node<GhostData, 'ghost'>;
+type TerminusData = { text: string };
+type FlowNode =
+  | Node<PlanNodeData, 'plan'>
+  | Node<GhostData, 'ghost'>
+  | Node<TerminusData, 'terminus'>;
+
+/** The one authored moment: a station filling when completed, the marker arriving at the next stop. */
+function useMoment(status: NodeView['status']) {
+  const [shown, setShown] = useState(status);
+  const [moment, setMoment] = useState<'filled' | 'arrived' | null>(null);
+  if (shown !== status) {
+    setShown(status);
+    setMoment(status === 'completed' ? 'filled' : status === 'ready' ? 'arrived' : null);
+  }
+  return [moment, () => setMoment(null)] as const;
+}
 
 function Marker({ marker }: { marker: NodeView['marker'] }) {
   const t = useT();
@@ -40,6 +55,7 @@ function PlanNodeBox({ data }: NodeProps<Node<PlanNodeData, 'plan'>>) {
   const t = useT();
   const { node, info, actions, inner } = data;
   const composite = info.kind === 'composite';
+  const [moment, clearMoment] = useMoment(info.status);
   const classes = [
     'plan-node',
     `is-${info.status}`,
@@ -51,7 +67,11 @@ function PlanNodeBox({ data }: NodeProps<Node<PlanNodeData, 'plan'>>) {
     <div className={classes.join(' ')}>
       <Handle type="target" position={Position.Left} />
       {/* the station on the line: hollow when waiting, signal yellow when ready, filled when done */}
-      <span className={`station ${composite ? 'is-interchange' : ''}`} aria-hidden="true">
+      <span
+        className={`station ${composite ? 'is-interchange' : ''} ${moment ? `moment-${moment}` : ''}`}
+        aria-hidden="true"
+        onAnimationEnd={clearMoment}
+      >
         {info.status === 'completed' && <Check size={12} strokeWidth={3.5} />}
       </span>
       <div className="plan-node-head">
@@ -117,7 +137,23 @@ function GhostBox({ data }: NodeProps<Node<GhostData, 'ghost'>>) {
   );
 }
 
-const NODE_TYPES = { plan: PlanNodeBox, ghost: GhostBox };
+/** The end of the top-level line, named after the goal. Not a station: nothing to do there. */
+function TerminusBox({ data }: NodeProps<Node<TerminusData, 'terminus'>>) {
+  const t = useT();
+  return (
+    <div className="terminus">
+      <Handle type="target" position={Position.Left} isConnectable={false} />
+      <span className="terminus-bar" aria-hidden="true" />
+      <div>
+        <span className="terminus-label">{t('graph.goal')}</span>
+        <p className="terminus-text">{data.text}</p>
+      </div>
+    </div>
+  );
+}
+
+const NODE_TYPES = { plan: PlanNodeBox, ghost: GhostBox, terminus: TerminusBox };
+const TERMINUS = '__terminus';
 
 function buildLevel(view: ProjectView, parent: string | null, actions: GraphActions) {
   const level = view.project.nodes.filter((n) => n.parent_id === parent && view.nodes[n.id]);
@@ -162,6 +198,32 @@ function buildLevel(view: ProjectView, parent: string | null, actions: GraphActi
       className: onMain(dep) && onMain(n.id) ? 'is-main' : 'is-branch',
     })),
   );
+  // the main chain ends at the goal: a terminus after its last station (top level only)
+  const last = level
+    .filter((n) => cells.get(n.id)?.row === 0)
+    .sort((a, b) => (cells.get(b.id)?.column ?? 0) - (cells.get(a.id)?.column ?? 0))[0];
+  if (parent === null && last) {
+    const end = at(last.id);
+    nodes.push({
+      id: TERMINUS,
+      type: 'terminus',
+      position: { x: end.x + COLUMN_WIDTH, y: end.y },
+      data: { text: view.project.goal.trim() || view.project.title },
+      selectable: false,
+      focusable: false,
+      draggable: false,
+      deletable: false,
+    });
+    edges.push({
+      id: `${last.id}->${TERMINUS}`,
+      source: last.id,
+      target: TERMINUS,
+      type: 'straight', // same row: a straight run into the terminus bar
+      className: 'is-main is-terminus',
+      selectable: false,
+      deletable: false,
+    });
+  }
   return { nodes, edges };
 }
 

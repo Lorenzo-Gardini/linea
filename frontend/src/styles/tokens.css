@@ -23,6 +23,7 @@
   --shell-rule: #3a454d; /* hairlines and disabled borders on the band */
   --shell-track: #4a565e; /* progress track and field hover on the band */
   --shell-change: #ff9b47; /* --change readable on the black band */
+  --shell-field: #6b7781; /* field outline at rest on the band (≥3:1, WCAG 1.4.11) */
 
   /* lines: one saturated colour per level */
   --line-top: light-dark(#d81e14, #ff5a4f);

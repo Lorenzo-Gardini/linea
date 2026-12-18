@@ -161,5 +161,6 @@
   "app.start_failed": "Linea non è riuscita ad avviarsi: {error}. Il server è ancora in esecuzione?",
   "app.retry": "Riprova",
   "app.crashed": "Qualcosa è andato storto in questa schermata.",
-  "app.reload": "Ricarica la pagina"
+  "app.reload": "Ricarica la pagina",
+  "graph.goal": "Obiettivo"
 }

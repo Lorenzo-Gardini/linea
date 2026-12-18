@@ -13,21 +13,20 @@ def clean_env(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def runs(monkeypatch):
-    """Record the server start and the browser timer instead of running them."""
+    """Record the server start and the browser opening instead of running them."""
     rec = SimpleNamespace(server=None, browser=None)
 
-    def fake_run(app, host, port, log_level):
-        rec.server = {"host": host, "port": port, "log_level": log_level}
+    class FakeServer:
+        def __init__(self, config, on_ready=None):
+            rec.server = {"host": config.host, "port": config.port, "log_level": config.log_level}
+            self.on_ready = on_ready
 
-    class FakeTimer:
-        def __init__(self, interval, function, args):
-            rec.browser = args[0]
+        def run(self):
+            if self.on_ready:
+                self.on_ready()  # the real server calls it once the port is bound
 
-        def start(self):
-            pass
-
-    monkeypatch.setattr("planner.cli.uvicorn.run", fake_run)
-    monkeypatch.setattr("planner.cli.threading.Timer", FakeTimer)
+    monkeypatch.setattr("planner.cli._Server", FakeServer)
+    monkeypatch.setattr("planner.cli.webbrowser.open", lambda url: setattr(rec, "browser", url))
     return rec
 
 
@@ -134,3 +133,10 @@ def test_api_key_without_provider_warns(tmp_path, capsys):
     err = capsys.readouterr().err
     assert "--api-key" in err and "provider" in err
     assert "sk-secret-123456" not in err
+
+
+def test_invalid_log_level_env_exits_2(tmp_path, monkeypatch, capsys, runs):
+    monkeypatch.setenv("PLANNER_LOG_LEVEL", "loud")
+    assert main(["--config", str(tmp_path / "s.json"), "--no-browser"]) == 2
+    assert "PLANNER_LOG_LEVEL" in capsys.readouterr().err
+    assert runs.server is None

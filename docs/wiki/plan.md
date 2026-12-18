@@ -112,14 +112,14 @@ the commit. Remove nothing: ticked items are the record.
 
 **From phase 3 (application and API)**
 
-- [ ] Unexpected exceptions return Starlette's plain-text 500 instead of the `{"error": ...}` envelope (e.g. a NUL byte in
+- [x] Unexpected exceptions return Starlette's plain-text 500 instead of the `{"error": ...}` envelope (e.g. a NUL byte in
       a static path, `OSError` while writing the settings file). Fix: a generic handler returning `{"code": "internal"}`
-      without echoing anything.
-- [ ] Changing `projects_dir` by hand-editing `settings.json` while the server runs does not clear open drafts, so a
-      draft could be saved into the new folder. Fix: store the folder in `Draft` and refuse a mismatch.
-- [ ] An invalid `PLANNER_LOG_LEVEL` reaches uvicorn and crashes with a traceback (argparse does not check defaults
-      against `choices`). Fix: validate it and exit 2.
-- [ ] The browser timer fires even if uvicorn fails to bind the port, opening whatever already listens there.
+      without echoing anything. — closed in open-points (2026-12-18)
+- [x] Changing `projects_dir` by hand-editing `settings.json` while the server runs does not clear open drafts, so a
+      draft could be saved into the new folder. Fix: store the folder in `Draft` and refuse a mismatch. — closed in open-points (2026-12-18)
+- [x] An invalid `PLANNER_LOG_LEVEL` reaches uvicorn and crashes with a traceback (argparse does not check defaults
+      against `choices`). Fix: validate it and exit 2. — closed in open-points (2026-12-18)
+- [x] The browser timer fires even if uvicorn fails to bind the port, opening whatever already listens there. — closed in open-points (2026-12-18)
 - [x] `PUT /settings` writes any field it receives, including values whose current source is CLI or env, against UC14
       ("CLI values are not persisted") — closed in phase 5 on the UI side: the form sends only changed fields and
       disables cli/env ones. The server itself still accepts them.
@@ -146,8 +146,8 @@ the commit. Remove nothing: ticked items are the record.
       title field reverts correctly).
 - [ ] The chat request shares the edit queue: while the assistant thinks (up to 120 s), Save and ticks wait for the reply
       although the server allows them. Decide: separate queue, or document it in wiki 11.
-- [ ] The chat route cancels its inner task only on a client disconnect; if the route itself is cancelled (shutdown),
-      the task may still apply its change set to the in-memory draft. Fix: `try/finally: task.cancel()`.
+- [x] The chat route cancels its inner task only on a client disconnect; if the route itself is cancelled (shutdown),
+      the task may still apply its change set to the in-memory draft. Fix: `try/finally: task.cancel()`. — closed in open-points (2026-12-18)
 - [ ] `/projects/%E0` (malformed escape) throws in `decodeURIComponent` during render; no error boundary → blank page.
 - [ ] If `GET /api/settings` fails at startup the page shows "Planner…" forever, with no error.
 - [ ] The two-level rule is mirrored in the UI to choose which controls to show ("Move to…" targets, "Split" only on

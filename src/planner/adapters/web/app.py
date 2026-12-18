@@ -5,6 +5,7 @@ parallel threads and a save cannot interleave with another one (ADR-0010).
 """
 
 import asyncio
+import logging
 import os
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
@@ -49,6 +50,8 @@ from planner.application.settings import (
 )
 from planner.application.views import ProjectView
 from planner.domain import DomainError
+
+log = logging.getLogger(__name__)
 
 DEFAULT_HOSTS = ("127.0.0.1", "localhost", "[::1]")  # Starlette keeps IPv6 brackets in the Host
 SAFE_METHODS = {"GET", "HEAD"}
@@ -136,14 +139,26 @@ def create_app(
 
     app.add_middleware(RequireCustomHeader)
 
+    seen_folder: list[Path | None] = [None]
+
+    def current_settings() -> ResolvedSettings:
+        """Resolve settings; if the folder changed (e.g. settings.json edited by hand), drop every
+        draft: a draft must never be saved into a folder it was not opened from."""
+        resolved = settings_store.load()
+        folder = resolved.projects_dir.value
+        if seen_folder[0] is not None and folder != seen_folder[0]:
+            drafts.clear()
+        seen_folder[0] = folder
+        return resolved
+
     def service() -> ProjectService:
-        folder = settings_store.load().projects_dir.value
+        folder = current_settings().projects_dir.value
         if folder is None:
             raise NoProjectsDir
         return ProjectService(JsonProjectRepository(folder), drafts, clock)
 
     def chat_service() -> ChatService:
-        resolved = settings_store.load()
+        resolved = current_settings()
         if resolved.projects_dir.value is None:
             raise NoProjectsDir
         planner = LangChainPlanner(
@@ -204,6 +219,12 @@ def create_app(
     @app.exception_handler(PlannerError)
     async def llm_error(_: Request, e: PlannerError) -> JSONResponse:
         return _error(502, "llm_error", str(e))
+
+    @app.exception_handler(Exception)
+    async def unexpected(_: Request, e: Exception) -> JSONResponse:
+        # logged with its traceback for the developer; the client gets nothing that could echo input
+        log.exception("unexpected error", exc_info=e)
+        return _error(500, "internal", "unexpected error")
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(_: Request, e: StarletteHTTPException) -> JSONResponse:
@@ -268,13 +289,16 @@ def create_app(
     async def chat(project_id: UUID, body: ChatRequest, request: Request) -> ChatResult | Response:
         # the UI's Cancel closes the request: stop waiting for the model, apply nothing
         task = asyncio.ensure_future(chat_service().send(project_id, body.message))
-        while not task.done():
-            await asyncio.wait({task}, timeout=0.5)
-            if not task.done() and await request.is_disconnected():
-                task.cancel()
-                await asyncio.gather(task, return_exceptions=True)
-                return Response(status_code=499)
-        return task.result()
+        try:
+            while not task.done():
+                await asyncio.wait({task}, timeout=0.5)
+                if not task.done() and await request.is_disconnected():
+                    task.cancel()
+                    await asyncio.gather(task, return_exceptions=True)
+                    return Response(status_code=499)
+            return task.result()
+        finally:
+            task.cancel()  # the route itself cancelled (shutdown): the change set must not land
 
     @app.post("/api/projects/{project_id}/save")
     async def save_project(project_id: UUID, body: SaveRequest | None = None) -> ProjectView:

@@ -132,7 +132,7 @@ base_revision}`; `ghosts` are the saved nodes shown as deleted.
 
 Errors are `{"error": {"code", "message", "op_index"}}`: domain errors and `invalid_value` 422 (with `op_index`),
 `invalid_request` 422 (never echoes input), `unreadable` 422, `invalid_folder` 422, `not_found` 404,
-`revision_conflict` 409 (adds `expected`, `actual`), `no_projects_dir` 409, `llm_not_configured` 409, `llm_invalid` 422
+`internal` 500 (any unexpected error: logged with its traceback, nothing echoed), `revision_conflict` 409 (adds `expected`, `actual`), `no_projects_dir` 409, `llm_not_configured` 409, `llm_invalid` 422
 (change set still invalid after the retries), `llm_error` 502 (provider failure or timeout, key-free), `forbidden` 403, `settings_error` 500,
 other HTTP errors `http_<status>` (e.g. `http_405`). A foreign Host header is refused by the middleware with a plain-text
 400 before any route runs. A projects folder must be an absolute path (after `~` expansion).
@@ -152,6 +152,10 @@ placeholder page).
 5. On final failure appends nothing to the plan, returns a readable error; the user message stays in the chat.
 
 ## Draft storage
+
+When the resolved projects folder changes (through `PUT /settings` or by editing `settings.json` by hand while the
+server runs), every open draft is dropped before the next request is served: a draft is never saved into a folder it was
+not opened from.
 
 Drafts live in memory in the server process ([ADR-0005](adr/0005-server-side-draft.md)). A server restart loses unsaved drafts;
 the browser warns before closing a tab with unsaved changes. Requests are handled one at a time in a single event loop

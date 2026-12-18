@@ -3,10 +3,10 @@
 import argparse
 import logging
 import os
+import socket
 import sys
-import threading
 import webbrowser
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 import uvicorn
@@ -58,8 +58,30 @@ def _configure_logging(level: str) -> None:
     log.setLevel(level.upper())
 
 
+class _Server(uvicorn.Server):
+    """Calls `on_ready` once the port is bound: never before, never if binding fails."""
+
+    def __init__(
+        self, config: uvicorn.Config, on_ready: Callable[[], object] | None = None
+    ) -> None:
+        super().__init__(config)
+        self.on_ready = on_ready
+
+    async def startup(self, sockets: list[socket.socket] | None = None) -> None:
+        await super().startup(sockets)
+        if self.started and self.on_ready is not None:
+            self.on_ready()
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.log_level not in LOG_LEVELS:  # argparse does not check a default taken from the env
+        print(
+            f"planner: PLANNER_LOG_LEVEL must be one of {', '.join(LOG_LEVELS)}, "
+            f"not {args.log_level!r}",
+            file=sys.stderr,
+        )
+        return 2
     overrides = CliOverrides(
         projects_dir=args.projects_dir,
         provider=args.provider,
@@ -110,8 +132,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     shown = "127.0.0.1" if args.host in WILDCARD_HOSTS else args.host
     url = f"http://{f'[{shown}]' if ':' in shown else shown}:{args.port}"  # IPv6 needs brackets
     print(f"Planner running at {url} (Ctrl+C to stop)")
-    if not args.no_browser:
-        threading.Timer(1.0, webbrowser.open, args=(url,)).start()  # after the server is up
     _configure_logging(args.log_level)
-    uvicorn.run(app, host=args.host, port=args.port, log_level=args.log_level)
+    config = uvicorn.Config(app, host=args.host, port=args.port, log_level=args.log_level)
+    _Server(config, on_ready=None if args.no_browser else lambda: webbrowser.open(url)).run()
     return 0

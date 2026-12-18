@@ -36,6 +36,8 @@ class JsonSettingsStore:
         except (ValidationError, ValueError) as e:
             # never "repair" the file: it may hold the user's API keys
             raise SettingsError(f"settings file {self.path} is not valid: {e}") from e
+        except OSError as e:  # a directory, no permission, ...
+            raise SettingsError(f"settings file {self.path} cannot be read: {e.strerror}") from e
 
     def load(self) -> ResolvedSettings:
         file = self.read_file()

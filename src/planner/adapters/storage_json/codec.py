@@ -41,7 +41,9 @@ def load_project(text: str) -> Project:
     if not isinstance(data, dict) or "schema_version" not in data:
         raise ValueError("not a Planner project file: schema_version missing")
     version = data.pop("schema_version")
-    if not isinstance(version, int) or version > SCHEMA_VERSION:
+    if type(version) is not int or version < 1:  # bool is an int subclass: excluded on purpose
+        raise ValueError(f"invalid schema_version {version!r}")
+    if version > SCHEMA_VERSION:
         raise UnsupportedSchema(version)
     project = Project.model_validate(data)
     check_invariants(project)

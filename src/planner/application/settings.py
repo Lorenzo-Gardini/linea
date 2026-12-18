@@ -141,7 +141,7 @@ def resolve_settings(file: Settings, env: Mapping[str, str], cli: CliOverrides) 
 def mask_key(key: str | None) -> str | None:
     if key is None:
         return None
-    return f"{key[:3]}…{key[-3:]}" if len(key) >= 10 else "…"
+    return f"{key[:3]}…{key[-3:]}" if len(key) >= 12 else "…"  # never show half of a short key
 
 
 class SourcedView(BaseModel):

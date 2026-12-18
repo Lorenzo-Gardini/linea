@@ -99,16 +99,16 @@ the commit. Remove nothing: ticked items are the record.
 
 **From phase 2 (storage and configuration)**
 
-- [ ] Project files and `index.json` are written with mode `600` (temp file default) instead of the umask default; may lock
-      out backup tools running as another user. Fix: keep the existing file's mode or use `0o666 & ~umask`.
-- [ ] `os.replace` turns a symlinked `settings.json` or project file into a regular file. Fix: resolve the path first.
-- [ ] A settings path that is a directory or unreadable raises a raw `OSError` traceback instead of exit code 2.
-      Fix: catch `OSError` in `JsonSettingsStore.read_file`.
+- [x] Project files and `index.json` are written with mode `600` (temp file default) instead of the umask default; may lock
+      out backup tools running as another user. Fix: keep the existing file's mode or use `0o666 & ~umask`. — closed in open-points (2026-12-18)
+- [x] `os.replace` turns a symlinked `settings.json` or project file into a regular file. Fix: resolve the path first. — closed in open-points (2026-12-18)
+- [x] A settings path that is a directory or unreadable raises a raw `OSError` traceback instead of exit code 2.
+      Fix: catch `OSError` in `JsonSettingsStore.read_file`. — closed in open-points (2026-12-18)
 - [x] Concurrent saves of the same project can lose an update — closed in phase 3 by ADR-0010 (single event loop).
-- [ ] A project file deleted between `glob` and `stat` (sync client, concurrent trash) crashes a listing.
-- [ ] `--api-key` without a resolved provider is silently ignored. Fix: warn on stderr.
-- [ ] Nits: `schema_version: true` or `0` is accepted as version 1; `mask_key` shows 6 of 10 characters of a 10-character key;
-      no directory `fsync` after `os.replace` (durability only, never a torn file).
+- [x] A project file deleted between `glob` and `stat` (sync client, concurrent trash) crashes a listing. — closed in open-points (2026-12-18)
+- [x] `--api-key` without a resolved provider is silently ignored. Fix: warn on stderr. — closed in open-points (2026-12-18)
+- [x] Nits: `schema_version: true` or `0` is accepted as version 1; `mask_key` shows 6 of 10 characters of a 10-character key;
+      no directory `fsync` after `os.replace` (durability only, never a torn file). — closed in open-points (2026-12-18)
 
 **From phase 3 (application and API)**
 

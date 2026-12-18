@@ -84,7 +84,10 @@ class JsonProjectRepository:
         old = self._read_index()
         entries: list[_IndexEntry] = []
         for project_id, path in self._project_files().items():
-            st = path.stat()
+            try:
+                st = path.stat()
+            except FileNotFoundError:  # deleted since the glob (sync client, another window)
+                continue
             cached = old.get(project_id)
             if (
                 cached is not None

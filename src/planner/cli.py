@@ -82,6 +82,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             file=sys.stderr,
         )
     provider = settings.provider.value
+    if args.api_key and provider is None:
+        print(
+            "planner: warning: --api-key is ignored because no provider is set "
+            "(add --provider, PLANNER_PROVIDER or choose one in Settings)",
+            file=sys.stderr,
+        )
     key = settings.api_keys[provider] if provider else None
     print(f"Settings file: {path}")
     for label, item in (

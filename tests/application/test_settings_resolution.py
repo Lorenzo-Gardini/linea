@@ -66,7 +66,13 @@ def test_invalid_env_value_names_variable(var):
 
 @pytest.mark.parametrize(
     ("key", "masked"),
-    [("sk-ant-api03-abcdefa3f", "sk-…a3f"), ("short", "…"), (None, None)],
+    [
+        ("sk-ant-api03-abcdefa3f", "sk-…a3f"),
+        ("short", "…"),
+        ("sk-1234567", "…"),  # 10 characters: showing 6 of them would reveal most of the key
+        ("sk-12345678", "…"),
+        (None, None),
+    ],
 )
 def test_mask_key(key, masked):
     assert mask_key(key) == masked

@@ -52,7 +52,7 @@ the saved project is always re-read regardless of its fingerprint.
 
 ## Writes
 
-Atomic: write a temporary `*.tmp` file in the same folder → flush + `fsync` → `os.replace`. Save order: project file first, then index
+Atomic: write a temporary `*.tmp` file in the same folder → flush + `fsync` → `os.replace` → `fsync` of the folder (best effort). A symlinked target is written through (the link stays a link); a rewritten file keeps its mode, a new one gets `0o666 & ~umask` (the settings file is always `600`). Save order: project file first, then index
 (a crash in between only leaves a stale index, which self-heals).
 
 ## Settings

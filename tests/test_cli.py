@@ -127,3 +127,10 @@ def test_planner_logs_are_printed_at_the_chosen_level(tmp_path, capsys):
     finally:
         log.handlers[:] = saved[0]
         log.setLevel(saved[1])
+
+
+def test_api_key_without_provider_warns(tmp_path, capsys):
+    main(["--config", str(tmp_path / "s.json"), "--no-browser", "--api-key", "sk-secret-123456"])
+    err = capsys.readouterr().err
+    assert "--api-key" in err and "provider" in err
+    assert "sk-secret-123456" not in err
